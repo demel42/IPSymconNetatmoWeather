@@ -79,14 +79,14 @@ class NetatmoWeatherConfig extends IPSModule
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
         $data = $this->SendDataToParent(json_encode($SendData));
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 
         $guid = '{1023DB4A-D491-A0D5-17CD-380D3578D0FA}';
         $instIDs = (array) IPS_GetInstanceListByModuleID($guid);
 
         if (is_array($jdata)) {
-            $devices = $jdata['body']['devices'];
+            $devices = (array) $this->GetArrayElem($jdata, 'body.devices', []);
             $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
             if (is_array($devices)) {
                 foreach ($devices as $device) {
@@ -96,13 +96,16 @@ class NetatmoWeatherConfig extends IPSModule
                     if ($station_name == '') {
                         $station_name = $home_name;
                     }
-                    $station_id = $device['_id'];
+                    $station_id = $device['_id'] ?? '';
+                    if ($station_id == '') {
+                        continue;
+                    }
                     $module_id = '';
-                    $place = $device['place'];
-                    $city = isset($place['city']) ? $place['city'] : '';
-                    $altitude = $place['altitude'];
-                    $longitude = $place['location'][0];
-                    $latitude = $place['location'][1];
+                    $place = (array) ($device['place'] ?? []);
+                    $city = $place['city'] ?? '';
+                    $altitude = (int) ($place['altitude'] ?? 0);
+                    $longitude = (float) ($place['location'][0] ?? 0);
+                    $latitude = (float) ($place['location'][1] ?? 0);
 
                     $info = 'Station (' . $station_name . ')';
 

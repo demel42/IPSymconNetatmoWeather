@@ -397,7 +397,7 @@ class NetatmoWeatherDevice extends IPSModule
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
         $data = $this->SendDataToParent(json_encode($SendData));
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 
         $guid = '{1023DB4A-D491-A0D5-17CD-380D3578D0FA}';
@@ -406,7 +406,7 @@ class NetatmoWeatherDevice extends IPSModule
         $station_id = $this->ReadPropertyString('station_id');
 
         if (is_array($jdata)) {
-            $devices = $jdata['body']['devices'];
+            $devices = (array) $this->GetArrayElem($jdata, 'body.devices', []);
             $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
             if (is_array($devices)) {
                 /*
@@ -418,7 +418,7 @@ class NetatmoWeatherDevice extends IPSModule
                 foreach ($devices as $device) {
                     $this->SendDebug(__FUNCTION__, 'device=' . print_r($device, true), 0);
 
-                    $_id = $device['_id'];
+                    $_id = $device['_id'] ?? '';
                     if ($station_id != $_id) {
                         continue;
                     }
@@ -473,7 +473,7 @@ class NetatmoWeatherDevice extends IPSModule
                     if ($modules != '') {
                         foreach (['NAModule4', 'NAModule1', 'NAModule3', 'NAModule2'] as $types) {
                             foreach ($modules as $module) {
-                                if ($module['type'] != $types) {
+                                if (($module['type'] ?? '') != $types) {
                                     continue;
                                 }
                                 $this->SendDebug(__FUNCTION__, 'module=' . print_r($module, true), 0);
@@ -1062,7 +1062,7 @@ class NetatmoWeatherDevice extends IPSModule
 
         foreach ($modules as $i => $value) {
             $module = $modules[$i];
-            if (!isset($module['dashboard_data'])) {
+            if (isset($module['dashboard_data']) == false) {
                 continue;
             }
             $dashboard = $module['dashboard_data'];
@@ -1089,14 +1089,14 @@ class NetatmoWeatherDevice extends IPSModule
             }
         }
 
-        $param = '&dateutc=' . rawurlencode(date('Y-m-d G:i:s', $last_measure));
-        if ($temp > 0) {
+        $param = '&dateutc=' . rawurlencode(gmdate('Y-m-d H:i:s', $last_measure));
+        if ($temp !== '') {
             $param .= '&tempf=' . rawurlencode($this->celsius2farenheit($temp));
         }
-        if ($humidity > 0) {
+        if ($humidity !== '' && $humidity > 0) {
             $param .= '&humidity=' . rawurlencode((string) $humidity);
         }
-        if ($temp > 0 && $humidity > 0) {
+        if ($temp !== '' && $humidity !== '' && $humidity > 0) {
             $dewpoint = $this->CalcDewpoint($temp, $humidity);
             $param .= '&dewptf=' . rawurlencode($this->celsius2farenheit($dewpoint));
         }
@@ -1238,7 +1238,7 @@ class NetatmoWeatherDevice extends IPSModule
         }
 
         // letzte Kommunikation der Station mit Netatmo
-        $last_contact = $device['last_status_store'];
+        $last_contact = $device['last_status_store'] ?? null;
         if (is_int($last_contact)) {
             $sec = $now - $last_contact;
             $min = floor($sec / 60);
@@ -1249,7 +1249,7 @@ class NetatmoWeatherDevice extends IPSModule
             $last_contact = 0;
         }
 
-        $wifi_status = $this->map_wifi_status($device['wifi_status']);
+        $wifi_status = $this->map_wifi_status($device['wifi_status'] ?? 100);
 
         $module_data[] = [
             'module_type'  => $device['type'],
@@ -1293,7 +1293,7 @@ class NetatmoWeatherDevice extends IPSModule
                         break;
                     }
                     $module_name = $this->GetArrayElem($module, 'module_name', '');
-                    if ($module_name == '') {
+                    if ($module_name == '' && $instID != 0) {
                         $module_name = IPS_GetName($instID);
                     }
 
@@ -1309,7 +1309,7 @@ class NetatmoWeatherDevice extends IPSModule
                         $last_measure = 0;
                     }
 
-                    $last_message = $module['last_message'];
+                    $last_message = $module['last_message'] ?? null;
                     if (is_int($last_message)) {
                         $sec = $now - $last_message;
                         $min = floor($sec / 60);
@@ -1318,8 +1318,8 @@ class NetatmoWeatherDevice extends IPSModule
                         }
                     }
 
-                    $rf_status = $this->map_rf_status($module['rf_status']);
-                    $battery_status = $this->map_battery_status($module['type'], $module['battery_vp']);
+                    $rf_status = $this->map_rf_status($module['rf_status'] ?? 100);
+                    $battery_status = $this->map_battery_status($module['type'], $module['battery_vp'] ?? 0);
                     if ($battery_status < 2) {
                         $battery_alarm = true;
                     }
@@ -1339,7 +1339,7 @@ class NetatmoWeatherDevice extends IPSModule
 
         $station_data = [
             'last_query'      => $now,
-            'status'          => $netatmo['status'],
+            'status'          => $netatmo['status'] ?? '',
             'last_contact'    => $last_contact,
             'station_name'    => $station_name,
             'modules'         => $module_data,
@@ -1510,14 +1510,12 @@ class NetatmoWeatherDevice extends IPSModule
 
                 $module_name = $this->GetArrayElem($module, 'module_name', '');
 
-                $last_message = $module['last_message'];
-
-                $rf_status = $this->map_rf_status($module['rf_status']);
+                $rf_status = $this->map_rf_status($module['rf_status'] ?? 100);
                 if ($with_signal) {
                     $this->SetValue('RfSignal', $rf_status);
                 }
 
-                $battery_status = $this->map_battery_status($module_type, $module['battery_vp']);
+                $battery_status = $this->map_battery_status($module_type, $module['battery_vp'] ?? 0);
                 if ($with_battery) {
                     $this->SetValue('Battery', $battery_status);
                 }
@@ -1563,10 +1561,6 @@ class NetatmoWeatherDevice extends IPSModule
                         if ($with_heatindex) {
                             $heatindex = $this->CalcHeatindex($Temperature, $Humidity);
                             $this->SetValue('Heatindex', $heatindex);
-                        }
-                        if ($with_dewpoint) {
-                            $dewpoint = $this->CalcDewpoint($Temperature, $Humidity);
-                            $this->SetValue('Dewpoint', $dewpoint);
                         }
                         if ($with_minmax) {
                             $this->SetValue('TemperatureMax', $max_temp);
@@ -1720,10 +1714,10 @@ class NetatmoWeatherDevice extends IPSModule
             if ($with_windchill) {
                 $temp = '';
                 $windspeed = '';
-                $modules = $device['modules'];
+                $modules = (array) $this->GetArrayElem($device, 'modules', []);
                 foreach ($modules as $i => $value) {
                     $module = $modules[$i];
-                    if (!isset($module['dashboard_data'])) {
+                    if (isset($module['dashboard_data']) == false) {
                         continue;
                     }
                     $dashboard = $module['dashboard_data'];
@@ -1757,9 +1751,9 @@ class NetatmoWeatherDevice extends IPSModule
             return;
         }
 
-        $jdata = json_decode($data);
+        $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
-        $buf = $jdata->Buffer;
+        $buf = is_array($jdata) ? (string) ($jdata['Buffer'] ?? '') : '';
 
         $station_id = $this->ReadPropertyString('station_id');
 
@@ -1771,10 +1765,10 @@ class NetatmoWeatherDevice extends IPSModule
         $do_abort = false;
 
         if ($buf != '') {
-            $netatmo = json_decode($buf, true);
+            $netatmo = @json_decode($buf, true);
 
             $station_found = false;
-            $devices = $netatmo['body']['devices'];
+            $devices = (array) $this->GetArrayElem($netatmo, 'body.devices', []);
             foreach ($devices as $device) {
                 $_id = $device['_id'];
                 if ($station_id == $_id) {
@@ -1794,15 +1788,16 @@ class NetatmoWeatherDevice extends IPSModule
         }
 
         if ($do_abort) {
-            echo "statuscode=$statuscode, err=$err";
-            $this->SendDebug(__FUNCTION__, $err, 0);
+            $this->SendDebug(__FUNCTION__, 'statuscode=' . $statuscode . ', err=' . $err, 0);
             $this->MaintainStatus($statuscode);
 
-            if ($module_type == 'NAMain') {
+            if ($module_type == 'Station') {
                 $this->SetValue('Status', false);
                 $this->SetValue('BatteryAlarm', true);
                 $this->SetValue('ModuleAlarm', true);
-                $this->SetValue('Wunderground', false);
+                if (@$this->GetIDForIdent('Wunderground') != false) {
+                    $this->SetValue('Wunderground', false);
+                }
             }
             return -1;
         }
@@ -1934,9 +1929,13 @@ class NetatmoWeatherDevice extends IPSModule
                 $html .= "<td><img src=$wifi_status_img width='30' height='20' title='$wifi_status_text'></td>\n";
                 $html .= "<td>&nbsp;</td>\n";
             } else {
-                $last_message = $module['last_message'];
-                $s = $this->seconds2duration($now - $last_message);
-                $last_message_pretty = $s != '' ? "vor $s" : '';
+                $last_message = $module['last_message'] ?? null;
+                if (is_int($last_message)) {
+                    $s = $this->seconds2duration($now - $last_message);
+                    $last_message_pretty = $s != '' ? "vor $s" : '';
+                } else {
+                    $last_message_pretty = '';
+                }
                 $html .= "<td>$last_message_pretty</td>\n";
 
                 $rf_status = $module['rf_status'];
@@ -1962,7 +1961,10 @@ class NetatmoWeatherDevice extends IPSModule
     private function ProcessHook_Status()
     {
         $s = $this->GetBuffer('Data');
-        $station_data = json_decode($s, true);
+        $station_data = @json_decode((string) $s, true);
+        if (is_array($station_data) == false) {
+            $station_data = [];
+        }
 
         $now = time();
 
@@ -1992,10 +1994,10 @@ class NetatmoWeatherDevice extends IPSModule
 
         $this->SendDebug(__FUNCTION__, 'station_data=' . print_r($station_data, true), 0);
 
-        $dt = date('d.m. H:i', $station_data['last_query']);
-        $status = $station_data['status'];
+        $dt = date('d.m. H:i', (int) ($station_data['last_query'] ?? 0));
+        $status = $station_data['status'] ?? '';
 
-        $last_contact = $station_data['last_contact'];
+        $last_contact = $station_data['last_contact'] ?? 0;
         if ($last_contact > 0) {
             $s = $this->seconds2duration($now - $last_contact);
             $last_contact_pretty = $s != '' ? "vor $s" : '';
@@ -2075,8 +2077,7 @@ class NetatmoWeatherDevice extends IPSModule
 
         $s = $this->GetBuffer('Data');
         if ($s) {
-            $station_data = json_decode($s, true);
-            $modules = $station_data['modules'];
+            $station_data = @json_decode((string) $s, true);
             if (isset($station_data['modules'])) {
                 $_modules = [];
                 $modules = $station_data['modules'];
@@ -2110,6 +2111,12 @@ class NetatmoWeatherDevice extends IPSModule
     {
         $this->SendDebug(__FUNCTION__, '_SERVER=' . print_r($_SERVER, true), 0);
 
+        $module_disable = $this->ReadPropertyBoolean('module_disable');
+        if ($module_disable) {
+            http_response_code(404);
+            die('Instance is disabled!');
+        }
+
         $root = realpath(__DIR__);
         $uri = $_SERVER['REQUEST_URI'];
         if (substr($uri, -1) == '/') {
@@ -2121,7 +2128,11 @@ class NetatmoWeatherDevice extends IPSModule
             http_response_code(404);
             die('File not found!');
         }
-        $basename = substr($uri, strlen($hook . '/'));
+        $path = (string) parse_url($uri, PHP_URL_PATH);
+        $basename = substr($path, strlen($hook));
+        if (substr($basename, 0, 1) == '/') {
+            $basename = substr($basename, 1);
+        }
         if ($basename == 'status') {
             $webhook_script = $this->ReadPropertyInteger('webhook_script');
             if (IPS_ScriptExists($webhook_script)) {
@@ -2441,17 +2452,16 @@ class NetatmoWeatherDevice extends IPSModule
     //   Quelle: https://rechneronline.de/barometer/hoehe.php
     public function CalcAbsolutePressure(float $pressure, float $temp, ?int $altitude = null)
     {
-        if (!isset($altitude) || $altitude === null) {
+        if ($altitude === null) {
             $instIDs = (array) IPS_GetInstanceListByModuleID('{1023DB4A-D491-A0D5-17CD-380D3578D0FA}');
             foreach ($instIDs as $id) {
                 $cfg = IPS_GetConfiguration($id);
-                $jcfg = json_decode($cfg, true);
-                if (!isset($jcfg['module_type'])) {
+                $jcfg = @json_decode((string) $cfg, true);
+                if (isset($jcfg['module_type']) == false) {
                     continue;
                 }
-                echo 'module_type=' . $jcfg['module_type'] . "\n";
                 if ($jcfg['module_type'] == 'Station') {
-                    $altitude = $jcfg['station_altitude'];
+                    $altitude = (int) ($jcfg['station_altitude'] ?? 0);
                     break;
                 }
             }
@@ -2499,7 +2509,7 @@ class NetatmoWeatherDevice extends IPSModule
             'NNW',
         ];
 
-        $idx = floor((($dir + 11.25) % 360) / 22.5);
+        $idx = (int) floor(fmod($dir + 11.25, 360) / 22.5);
         if ($idx >= 0 && $idx < count($dir2txt)) {
             $txt = $this->Translate($dir2txt[$idx]);
         } else {

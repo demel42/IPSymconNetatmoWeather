@@ -47,6 +47,10 @@ class NetatmoWeatherIO extends IPSModule
 
         $this->RegisterPropertyInteger('UpdateDataInterval', '5');
 
+        $this->RegisterPropertyBoolean('register_webhook', false);
+        $this->RegisterPropertyString('webhook_baseurl', '');
+        $this->RegisterPropertyInteger('UpdateDataInterval_webhook', 60);
+
         $this->RegisterPropertyInteger('curl_exec_timeout', 15);
         $this->RegisterPropertyInteger('curl_exec_attempts', 3);
         $this->RegisterPropertyFloat('curl_exec_delay', 1);
@@ -65,6 +69,7 @@ class NetatmoWeatherIO extends IPSModule
         $this->RegisterTimer('UpdateData', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateData", "");');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
+        $this->RegisterMessage(0, IPS_KERNELSHUTDOWN);
     }
 
     public function Destroy()
@@ -110,18 +115,31 @@ class NetatmoWeatherIO extends IPSModule
                     $this->SendDebug(__FUNCTION__, '"Netatmo_Secret" is needed', 0);
                     $r[] = $this->Translate('Client-Secret must be specified');
                 }
-                $hook = $this->ReadPropertyString('hook');
-                if ($hook != '' && $this->HookIsUsed($hook)) {
-                    $this->SendDebug(__FUNCTION__, '"hook" is already used', 0);
-                    $r[] = $this->Translate('Webhook is already in use');
-                }
                 break;
             case self::$CONNECTION_OAUTH:
-                $this->SendDebug(__FUNCTION__, '"oauth_type" ' . $connection_type . '(OAUTH) is not currently operational', 0);
+                $this->SendDebug(__FUNCTION__, '"oauth_type" ' . $oauth_type . '(OAUTH) is not currently operational', 0);
                 $r[] = $this->Translate('Connection type \'via IP-Symcon Connect\' is currently not operational');
                 break;
             default:
                 break;
+        }
+
+        $hook = $this->ReadPropertyString('hook');
+        if ($hook != '' && $this->HookIsUsed($hook)) {
+            $this->SendDebug(__FUNCTION__, '"hook" is already used', 0);
+            $r[] = $this->Translate('Webhook is already in use');
+        }
+
+        $register_webhook = $this->ReadPropertyBoolean('register_webhook');
+        if ($register_webhook) {
+            if ($hook == '') {
+                $this->SendDebug(__FUNCTION__, '"hook" is empty', 0);
+                $r[] = $this->Translate('Webhook must be specified');
+            }
+            if ($this->GetWebhookBaseUrl() == '') {
+                $this->SendDebug(__FUNCTION__, '"webhook_baseurl" is not given', 0);
+                $r[] = $this->Translate('Neither the base URL is specified nor an active connect service is available');
+            }
         }
 
         return $r;
@@ -136,13 +154,22 @@ class NetatmoWeatherIO extends IPSModule
             if ($oauth_type == self::$CONNECTION_OAUTH) {
                 $this->RegisterOAuth($this->oauthIdentifer);
             }
-            if ($oauth_type == self::$CONNECTION_DEVELOPER) {
-                $hook = $this->ReadPropertyString('hook');
-                if ($hook != '') {
-                    $this->RegisterHook($hook);
-                }
+            $hook = $this->ReadPropertyString('hook');
+            if ($hook != '') {
+                $this->RegisterHook($hook);
             }
-            $this->MaintainTimer('UpdateData', 1000);
+            $module_disable = $this->ReadPropertyBoolean('module_disable');
+            if ($module_disable == false && $this->CheckStatus() != self::$STATUS_INVALID) {
+                IPS_RunScriptText('IPS_RequestAction(' . $this->InstanceID . ', "AddWebhook", "");');
+                $this->MaintainTimer('UpdateData', 1000);
+            }
+        }
+        if ($message == IPS_KERNELSHUTDOWN) {
+            $register_webhook = $this->ReadPropertyBoolean('register_webhook');
+            if ($register_webhook && $this->GetBuffer('ApiAccessToken') != '') {
+                $this->LogMessage('drop webhook', KL_NOTIFY);
+                $this->DropWebhook();
+            }
         }
     }
 
@@ -187,6 +214,7 @@ class NetatmoWeatherIO extends IPSModule
         }
         if ($oauth_type == self::$CONNECTION_OAUTH) {
             if ($this->GetConnectUrl() == false) {
+                $this->MaintainTimer('UpdateData', 0);
                 $this->MaintainStatus(self::$IS_NOSYMCONCONNECT);
                 return;
             }
@@ -202,11 +230,15 @@ class NetatmoWeatherIO extends IPSModule
             if ($oauth_type == self::$CONNECTION_OAUTH) {
                 $this->RegisterOAuth($this->oauthIdentifer);
             }
-            if ($oauth_type == self::$CONNECTION_DEVELOPER) {
-                $hook = $this->ReadPropertyString('hook');
-                if ($hook != '') {
-                    $this->RegisterHook($hook);
-                }
+            $hook = $this->ReadPropertyString('hook');
+            if ($hook != '') {
+                $this->RegisterHook($hook);
+            }
+            $register_webhook = $this->ReadPropertyBoolean('register_webhook');
+            if ($register_webhook) {
+                $this->AddWebhook();
+            } else {
+                $this->DropWebhook();
             }
             $this->MaintainTimer('UpdateData', 1000);
         }
@@ -239,9 +271,21 @@ class NetatmoWeatherIO extends IPSModule
         if (substr($basename, 0, 1) == '/') {
             $basename = substr($basename, 1);
         }
+        $this->SendDebug(__FUNCTION__, 'basename=' . $basename, 0);
+        if ($basename == 'event') {
+            $this->ProcessHook_Event();
+            return;
+        }
         if ($basename == 'oauth') {
-            $this->OAuthStep2($_GET);
-            if ($this->GetStatus() == IS_ACTIVE) {
+            if ($this->CheckOAuthState((string) ($_GET['state'] ?? '')) == false) {
+                http_response_code(400);
+                echo $this->Translate('Login link is invalid, expired or has already been used - please reload the instance configuration and restart the login');
+                return;
+            }
+            if ($this->OAuthStep2($_GET)) {
+                $this->ClearOAuthState();
+                // offene Instanz-Konfigurationen neu aufbauen, damit der Login-Button den neuen state enthält
+                $this->ReloadForm();
                 echo $this->Translate('Login was successful');
             } else {
                 echo $this->Translate('Login was not successful');
@@ -250,16 +294,6 @@ class NetatmoWeatherIO extends IPSModule
         }
         http_response_code(404);
         die('File not found!');
-    }
-
-    private function random_string($length)
-    {
-        $result = '';
-        $characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
-        for ($i = 0; $i < $length; $i++) {
-            $result .= substr($characters, rand(0, strlen($characters)), 1);
-        }
-        return $result;
     }
 
     private function build_url($url, $params)
@@ -297,7 +331,7 @@ class NetatmoWeatherIO extends IPSModule
                 'client_id'    => $this->ReadPropertyString('Netatmo_Client'),
                 'redirect_uri' => $this->GetOAuthRedirectUri(),
                 'scope'        => implode(' ', self::$scopes),
-                'state'        => $this->random_string(16),
+                'state'        => $this->GetOAuthState(),
             ];
             $url = $this->build_url('https://' . self::$api_server . '/oauth2/authorize', $params);
         }
@@ -402,11 +436,11 @@ class NetatmoWeatherIO extends IPSModule
                 $statuscode = self::$IS_INVALIDDATA;
                 $err = 'no data';
             } else {
-                $jbody = json_decode($body, true);
-                if ($jbody == '') {
+                $jbody = @json_decode((string) $body, true);
+                if ($jbody == false) {
                     $statuscode = self::$IS_NODATA;
                     $err = 'malformed response';
-                } elseif (isset($jdata['refresh_token']) == false) {
+                } elseif (isset($jbody['refresh_token']) == false) {
                     $statuscode = self::$IS_INVALIDDATA;
                     $err = 'malformed response';
                 }
@@ -419,7 +453,7 @@ class NetatmoWeatherIO extends IPSModule
             $this->MaintainStatus($statuscode);
             return false;
         }
-        return $jdata;
+        return $jbody;
     }
 
     private function FetchRefreshToken($code)
@@ -432,8 +466,8 @@ class NetatmoWeatherIO extends IPSModule
             return false;
         }
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
-        $access_token = $jdata['access_token'];
-        $expiration = time() + $jdata['expires_in'];
+        $access_token = $jdata['access_token'] ?? '';
+        $expiration = time() + (int) ($jdata['expires_in'] ?? 0);
         $refresh_token = $jdata['refresh_token'];
         $this->FetchAccessToken($access_token, $expiration);
         return $refresh_token;
@@ -444,10 +478,10 @@ class NetatmoWeatherIO extends IPSModule
         if ($access_token == '' && $expiration == 0) {
             $data = $this->GetBuffer('ApiAccessToken');
             if ($data != '') {
-                $jtoken = json_decode($data, true);
-                $access_token = isset($jtoken['access_token']) ? $jtoken['access_token'] : '';
-                $expiration = isset($jtoken['expiration']) ? $jtoken['expiration'] : 0;
-                $type = isset($jtoken['type']) ? $jtoken['type'] : self::$CONNECTION_UNDEFINED;
+                $jtoken = @json_decode((string) $data, true);
+                $access_token = $jtoken['access_token'] ?? '';
+                $expiration = $jtoken['expiration'] ?? 0;
+                $type = $jtoken['type'] ?? self::$CONNECTION_UNDEFINED;
                 if ($type != self::$CONNECTION_OAUTH) {
                     if ($type != self::$CONNECTION_UNDEFINED) {
                         $this->WriteAttributeString('ApiRefreshToken', '');
@@ -483,8 +517,8 @@ class NetatmoWeatherIO extends IPSModule
                 $this->SetBuffer('ApiAccessToken', '');
                 return false;
             }
-            $access_token = $jdata['access_token'];
-            $expiration = time() + $jdata['expires_in'];
+            $access_token = $jdata['access_token'] ?? '';
+            $expiration = time() + (int) ($jdata['expires_in'] ?? 0);
             if (isset($jdata['refresh_token'])) {
                 $refresh_token = $jdata['refresh_token'];
                 $this->SendDebug(__FUNCTION__, 'new refresh_token=' . $refresh_token, 0);
@@ -503,7 +537,7 @@ class NetatmoWeatherIO extends IPSModule
 
     protected function ProcessOAuthData()
     {
-        if (!isset($_GET['code'])) {
+        if (isset($_GET['code']) == false) {
             $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . print_r($_GET, true), 0);
             $this->WriteAttributeString('ApiRefreshToken', '');
             $this->SetBuffer('ApiAccessToken', '');
@@ -598,7 +632,7 @@ class NetatmoWeatherIO extends IPSModule
                 'name'    => 'Netatmo_Secret',
                 'caption' => 'Client Secret'
             ];
-            if (!defined('GRANT_PASSWORD')) {
+            if (defined('GRANT_PASSWORD') == false) {
                 if ($this->GetConnectUrl() == false) {
                     $items[] = [
                         'type'    => 'Label',
@@ -670,6 +704,46 @@ class NetatmoWeatherIO extends IPSModule
             'caption' => 'Call settings'
         ];
 
+        $items = [
+            [
+                'type'    => 'Label',
+                'caption' => 'Webhook for receive data from Netatmo (must be reachable from internet)'
+            ],
+            [
+                'type'    => 'CheckBox',
+                'name'    => 'register_webhook',
+                'caption' => 'Register Webhook'
+            ],
+            [
+                'type'    => 'Label',
+                'caption' => $this->Translate('the base-URL will extended with') . ' "' . $this->ReadPropertyString('hook') . '/event"'
+            ],
+            [
+                'type'    => 'ValidationTextBox',
+                'width'   => '400px',
+                'name'    => 'webhook_baseurl',
+                'caption' => 'Base-URL'
+            ],
+        ];
+        if ($this->GetConnectUrl() != false) {
+            $items[] = [
+                'type'    => 'Label',
+                'caption' => ' ... if not given, the Connect-URL is used'
+            ];
+        }
+        $items[] = [
+            'type'    => 'NumberSpinner',
+            'minimum' => 0,
+            'suffix'  => 'Minutes',
+            'name'    => 'UpdateDataInterval_webhook',
+            'caption' => 'Update interval with active webhook'
+        ];
+        $formElements[] = [
+            'type'    => 'ExpansionPanel',
+            'items'   => $items,
+            'caption' => 'Webhook settings'
+        ];
+
         $formElements[] = [
             'type'    => 'ExpansionPanel',
             'items'   => [
@@ -679,7 +753,7 @@ class NetatmoWeatherIO extends IPSModule
                 ],
                 [
                     'type'    => 'NumberSpinner',
-                    'minimum' => 0,
+                    'minimum' => 1,
                     'suffix'  => 'Seconds',
                     'name'    => 'curl_exec_timeout',
                     'caption' => 'Timeout of an HTTP call'
@@ -741,6 +815,26 @@ class NetatmoWeatherIO extends IPSModule
         ];
 
         $items = [];
+        $items[] = [
+            'type'  => 'RowLayout',
+            'items' => [
+                [
+                    'type'    => 'Button',
+                    'caption' => 'Register Webhook',
+                    'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "AddWebhook", "");',
+                ],
+                [
+                    'type'    => 'Button',
+                    'caption' => 'Drop Webhook',
+                    'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "DropWebhook", "");',
+                ],
+                [
+                    'type'    => 'Button',
+                    'caption' => 'Show registered webhooks',
+                    'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ListWebhooks", "");',
+                ],
+            ],
+        ];
         $items[] = [
             'type'    => 'Button',
             'caption' => 'Clear token',
@@ -813,6 +907,19 @@ class NetatmoWeatherIO extends IPSModule
             case 'SetRefreshToken':
                 $this->SetRefreshToken($value);
                 break;
+            case 'AddWebhook':
+                if ($this->ReadPropertyBoolean('register_webhook') == false) {
+                    $this->PopupMessage($this->Translate('Registration of the webhook is not enabled (setting "Register Webhook" must be saved first)'));
+                    break;
+                }
+                $this->AddWebhook();
+                break;
+            case 'DropWebhook':
+                $this->DropWebhook();
+                break;
+            case 'ListWebhooks':
+                $this->ListWebhooks();
+                break;
             default:
                 $r = false;
                 break;
@@ -837,7 +944,12 @@ class NetatmoWeatherIO extends IPSModule
 
     private function SetUpdateInterval()
     {
-        $min = $this->ReadPropertyInteger('UpdateDataInterval');
+        if ($this->GetBuffer('WebhookRegistered') != '') {
+            // Daten kommen per Webhook, die regelmäßige Abfrage ergänzt nur eventuell verlorene Daten
+            $min = $this->ReadPropertyInteger('UpdateDataInterval_webhook');
+        } else {
+            $min = $this->ReadPropertyInteger('UpdateDataInterval');
+        }
         $msec = $min > 0 ? $min * 1000 * 60 : 0;
         $this->MaintainTimer('UpdateData', $msec);
     }
@@ -855,11 +967,11 @@ class NetatmoWeatherIO extends IPSModule
             return;
         }
 
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
 
         $ret = '';
-        if (isset($jdata['Function'])) {
+        if (is_array($jdata) && isset($jdata['Function'])) {
             switch ($jdata['Function']) {
                 case 'LastData':
                     $ret = $this->GetBuffer('LastData');
@@ -881,12 +993,26 @@ class NetatmoWeatherIO extends IPSModule
         return $this->GetConnectUrl() . $this->ReadPropertyString('hook') . '/oauth';
     }
 
+    // ist noch ein gültiger Access-Token vorhanden, ändert ein fehlgeschlagener Login den Status nicht
+    // (z.B. ein zweiter, parallel eintreffender Callback durch eine Link-Vorschau des Browsers)
+    private function HasValidAccessToken()
+    {
+        $jtoken = @json_decode((string) $this->GetBuffer('ApiAccessToken'), true);
+        $access_token = $jtoken['access_token'] ?? '';
+        $expiration = $jtoken['expiration'] ?? 0;
+        return $access_token != '' && $expiration > time();
+    }
+
     private function OAuthStep2($data)
     {
         if (isset($data['code']) == false) {
             $this->SendDebug(__FUNCTION__, 'item "code" ist missing in data=' . print_r($data, true), 0);
-            $this->MaintainStatus(self::$IS_INVALIDDATA);
-            $this->SetMultiBuffer('LastData', '');
+            if ($this->HasValidAccessToken()) {
+                $this->SendDebug(__FUNCTION__, 'valid access_token exists, status unchanged', 0);
+            } else {
+                $this->MaintainStatus(self::$IS_INVALIDDATA);
+                $this->SetMultiBuffer('LastData', '');
+            }
             return false;
         }
 
@@ -915,9 +1041,9 @@ class NetatmoWeatherIO extends IPSModule
         $err = '';
         $statuscode = $this->do_HttpRequest($url, $header, $postdata, 'POST', $data, $err);
         if ($statuscode == 0) {
-            $params = json_decode($data, true);
+            $params = @json_decode((string) $data, true);
             $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
-            if ($params['access_token'] == '') {
+            if (($params['access_token'] ?? '') == '') {
                 $statuscode = self::$IS_INVALIDDATA;
                 $err = "no 'access_token' in response";
             }
@@ -926,8 +1052,12 @@ class NetatmoWeatherIO extends IPSModule
         if ($statuscode) {
             $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
             $this->SendDebug(__FUNCTION__, $err, 0);
-            $this->MaintainStatus($statuscode);
-            $this->SetMultiBuffer('LastData', '');
+            if ($this->HasValidAccessToken()) {
+                $this->SendDebug(__FUNCTION__, 'valid access_token exists, status unchanged', 0);
+            } else {
+                $this->MaintainStatus($statuscode);
+                $this->SetMultiBuffer('LastData', '');
+            }
             return false;
         }
 
@@ -949,6 +1079,9 @@ class NetatmoWeatherIO extends IPSModule
         }
 
         $this->MaintainStatus(IS_ACTIVE);
+        $this->MaintainTimer('UpdateData', 1000);
+        $this->do_AddWebhook($access_token);
+        return true;
     }
 
     private function GetApiAccessToken()
@@ -964,10 +1097,10 @@ class NetatmoWeatherIO extends IPSModule
                 $client_id = $this->ReadPropertyString('Netatmo_Client');
                 $client_secret = $this->ReadPropertyString('Netatmo_Secret');
 
-                $jtoken = json_decode($this->GetBuffer('ApiAccessToken'), true);
-                $access_token = isset($jtoken['access_token']) ? $jtoken['access_token'] : '';
-                $expiration = isset($jtoken['expiration']) ? $jtoken['expiration'] : 0;
-                $type = isset($jtoken['type']) ? $jtoken['type'] : self::$CONNECTION_UNDEFINED;
+                $jtoken = @json_decode((string) $this->GetBuffer('ApiAccessToken'), true);
+                $access_token = $jtoken['access_token'] ?? '';
+                $expiration = $jtoken['expiration'] ?? 0;
+                $type = $jtoken['type'] ?? self::$CONNECTION_UNDEFINED;
                 if ($type != self::$CONNECTION_DEVELOPER) {
                     if ($type != self::$CONNECTION_UNDEFINED) {
                         $this->WriteAttributeString('ApiRefreshToken', '');
@@ -1014,9 +1147,9 @@ class NetatmoWeatherIO extends IPSModule
                     $err = '';
                     $statuscode = $this->do_HttpRequest($url, '', $postdata, 'POST', $data, $err);
                     if ($statuscode == 0) {
-                        $params = json_decode($data, true);
+                        $params = @json_decode((string) $data, true);
                         $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
-                        if ($params['access_token'] == '') {
+                        if (($params['access_token'] ?? '') == '') {
                             $statuscode = self::$IS_INVALIDDATA;
                             $err = "no 'access_token' in response";
                         }
@@ -1048,6 +1181,7 @@ class NetatmoWeatherIO extends IPSModule
                     }
 
                     $this->MaintainStatus(IS_ACTIVE);
+                    $this->do_AddWebhook($access_token);
                 }
                 break;
             default:
@@ -1091,19 +1225,17 @@ class NetatmoWeatherIO extends IPSModule
         $err = '';
         $statuscode = $this->do_HttpRequest($url, $header, '', 'GET', $data, $err);
         if ($statuscode == 0) {
-            $jdata = json_decode($data, true);
+            $jdata = @json_decode((string) $data, true);
             $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
-            $status = $jdata['status'];
+            $status = is_array($jdata) ? ($jdata['status'] ?? '') : '';
             if ($status != 'ok') {
                 $err = 'got status "' . $status . '"';
                 $statuscode = self::$IS_INVALIDDATA;
             } else {
                 $empty = true;
-                if (isset($jdata['body']['devices'])) {
-                    $devices = $jdata['body']['devices'];
-                    if ($devices != '' && count($devices)) {
-                        $empty = false;
-                    }
+                $devices = (array) $this->GetArrayElem($jdata, 'body.devices', []);
+                if (count($devices) > 0) {
+                    $empty = false;
                 }
                 if ($empty) {
                     $err = 'data contains no station';
@@ -1176,7 +1308,7 @@ class NetatmoWeatherIO extends IPSModule
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
         curl_setopt($ch, CURLOPT_HEADER, 0);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        curl_setopt($ch, CURLOPT_TIMEOUT, $curl_exec_timeout);
 
         $attempt = 1;
         $retry = false;
@@ -1233,8 +1365,8 @@ class NetatmoWeatherIO extends IPSModule
             $statuscode = self::$IS_NODATA;
             $err = 'no data';
         } else {
-            $jdata = json_decode($cdata, true);
-            if ($jdata == '') {
+            $jdata = @json_decode((string) $cdata, true);
+            if ($jdata == false) {
                 $statuscode = self::$IS_INVALIDDATA;
                 $err = 'malformed response';
             } else {
@@ -1274,7 +1406,401 @@ class NetatmoWeatherIO extends IPSModule
             'type'         => self::$CONNECTION_DEVELOPER
         ];
         $this->SetBuffer('ApiAccessToken', json_encode($jtoken));
-        $this->GetApiAccessToken();
+        if ($this->GetApiAccessToken() != false) {
+            $this->MaintainTimer('UpdateData', 1000);
+        }
         $this->ReloadForm();
+    }
+
+    private function GetWebhookBaseUrl()
+    {
+        $webhook_baseurl = $this->ReadPropertyString('webhook_baseurl');
+        if ($webhook_baseurl == '') {
+            $webhook_baseurl = (string) $this->GetConnectUrl();
+        }
+        return $webhook_baseurl;
+    }
+
+    private function GetWebhookUrl()
+    {
+        $webhook_baseurl = $this->GetWebhookBaseUrl();
+        $hook = $this->ReadPropertyString('hook');
+        if ($webhook_baseurl == '' || $hook == '') {
+            return '';
+        }
+        return $webhook_baseurl . $hook . '/event';
+    }
+
+    private function ProcessHook_Event()
+    {
+        $data = (string) file_get_contents('php://input');
+        $this->SendDebug(__FUNCTION__, 'method=' . ($_SERVER['REQUEST_METHOD'] ?? '') . ', data="' . $data . '"', 0);
+
+        $x_netatmo_secret = $_SERVER['HTTP_X_NETATMO_SECRET'] ?? '';
+        if ($data == '' || $x_netatmo_secret == '') {
+            $this->SendDebug(__FUNCTION__, 'missing data or signature', 0);
+            http_response_code(400);
+            die('missing data');
+        }
+
+        // HMAC-SHA256 über die Rohdaten mit dem Client-Secret der App
+        $client_secret = $this->ReadPropertyString('Netatmo_Secret');
+        $hash = hash_hmac('sha256', $data, $client_secret);
+        if (hash_equals($hash, $x_netatmo_secret) == false) {
+            $this->SendDebug(__FUNCTION__, 'signature mismatch', 0);
+            $this->LogMessage('webhook: signature mismatch', KL_WARNING);
+            http_response_code(401);
+            die('bad data');
+        }
+        $this->SendDebug(__FUNCTION__, 'signature ok', 0);
+
+        $jdata = @json_decode($data, true);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'malformed data', 0);
+            http_response_code(406);
+            die('malformed data');
+        }
+        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+
+        $this->SetBuffer('LastWebhookData', json_encode(['tstamp' => time(), 'data' => $jdata]));
+
+        http_response_code(200);
+
+        $push_type = $jdata['push_type'] ?? '';
+        $this->SendDebug(__FUNCTION__, 'push_type=' . $push_type, 0);
+        switch ($push_type) {
+            case 'webhook_activation':
+                // Bestätigung der Registrierung, enthält keine Daten
+                break;
+            case 'webhook_deletion':
+                // Bestätigung der Löschung; kommt ggf. verzögert bzw. mehrfach (auch nach erneuter
+                // Registrierung), deshalb keine Auswertung (Status der Registrierung ermittelt do_AddWebhook())
+                break;
+            case 'device_event':
+                $this->ProcessDeviceEvent($jdata);
+                break;
+            default:
+                $this->LogMessage('webhook: unknown push_type "' . $push_type . '", data=' . $data, KL_NOTIFY);
+                break;
+        }
+    }
+
+    // Zuordnung der Felder einer Webhook-Meldung zu den Feldern von 'dashboard_data' aus 'getstationsdata'
+    private static $push2dashboard = [
+        'temperature'       => 'Temperature',
+        'humidity'          => 'Humidity',
+        'co2'               => 'CO2',
+        'noise_current'     => 'Noise',
+        'pressure_sea'      => 'Pressure',
+        'pressure_abs'      => 'AbsolutePressure',
+        'trend_temperature' => 'temp_trend',
+        'trend_pressure'    => 'pressure_trend',
+    ];
+
+    // Felder einer Webhook-Meldung, die direkt in das Gerät/Modul übernommen werden
+    private static $push2module = [
+        'wifi_status',
+        'rf_status',
+        'battery_vp',
+        'last_message',
+        'last_seen',
+        'firmware',
+    ];
+
+    // Felder einer Webhook-Meldung, die nicht benötigt werden
+    private static $push_ignored = [
+        'id',
+        'timestamp',
+        'noise_avg',
+        'hw_version',
+        'co2_calibrating',
+        'homekit_migrated',
+        'homekit_paired',
+        'usb_status',
+        'rf_amb_status',
+        'wind_gauge_factory_calibrated',
+    ];
+
+    private function ProcessDeviceEvent($jdata)
+    {
+        if ($this->CheckStatus() == self::$STATUS_INVALID) {
+            $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
+            return;
+        }
+
+        $device_id = $jdata['device_id'] ?? '';
+        $push_modules = (array) $this->GetArrayElem($jdata, 'extra_params.modules', []);
+
+        // die Meldung ergänzt den letzten vollständigen Datenstand, ohne diesen erst einmal vollständig abrufen
+        $netatmo = @json_decode((string) $this->GetBuffer('LastData'), true);
+        $devices = (array) $this->GetArrayElem($netatmo, 'body.devices', []);
+        $dev_idx = false;
+        foreach ($devices as $idx => $device) {
+            if (($device['_id'] ?? '') == $device_id) {
+                $dev_idx = $idx;
+                break;
+            }
+        }
+        if ($dev_idx === false) {
+            $this->SendDebug(__FUNCTION__, 'no data for device "' . $device_id . '" => full update', 0);
+            $this->MaintainTimer('UpdateData', 1000);
+            return;
+        }
+
+        $device = $devices[$dev_idx];
+        $now = time();
+
+        $unknown_keys = [];
+        foreach ($push_modules as $push_module) {
+            if (is_array($push_module) == false) {
+                continue;
+            }
+            $module_id = $push_module['id'] ?? '';
+            if ($module_id == $device_id) {
+                $ts = (int) ($push_module['timestamp'] ?? $now);
+                $device = $this->MergePushModule($device, $push_module, $ts, $unknown_keys);
+                $device['last_status_store'] = $now;
+                continue;
+            }
+            $found = false;
+            $modules = (array) ($device['modules'] ?? []);
+            foreach ($modules as $m_idx => $module) {
+                if (($module['_id'] ?? '') == $module_id) {
+                    $ts = (int) ($push_module['last_seen'] ?? ($push_module['last_message'] ?? $now));
+                    $modules[$m_idx] = $this->MergePushModule($module, $push_module, $ts, $unknown_keys);
+                    $found = true;
+                    break;
+                }
+            }
+            $device['modules'] = $modules;
+            if ($found == false) {
+                // neues Modul, Typ und Name sind nur über die vollständige Abfrage verfügbar
+                $this->SendDebug(__FUNCTION__, 'unknown module "' . $module_id . '" => full update', 0);
+                $this->MaintainTimer('UpdateData', 1000);
+            }
+        }
+
+        if ($unknown_keys != []) {
+            $this->SendDebug(__FUNCTION__, 'unknown fields: ' . implode(', ', $unknown_keys), 0);
+            // einmalig protokollieren, z.B. für Wind-/Regenmesser, deren Felder noch nicht bekannt sind
+            $s = implode(',', $unknown_keys);
+            if ($this->GetBuffer('UnknownPushKeys') != $s) {
+                $this->SetBuffer('UnknownPushKeys', $s);
+                $this->LogMessage('webhook: unknown fields ' . $s . ' (please report), data=' . json_encode($push_modules), KL_NOTIFY);
+            }
+        }
+
+        $netatmo['body']['devices'][$dev_idx] = $device;
+        $data = json_encode($netatmo);
+        $this->SendDebug(__FUNCTION__, 'merged data=' . $data, 0);
+
+        $this->SendData($data);
+        $this->SetBuffer('LastData', $data);
+    }
+
+    private function MergePushModule($module, $push_module, $ts, &$unknown_keys)
+    {
+        $dashboard = (array) ($module['dashboard_data'] ?? []);
+        $updated = false;
+
+        foreach ($push_module as $key => $val) {
+            if (isset(self::$push2dashboard[$key])) {
+                $dashboard[self::$push2dashboard[$key]] = $val;
+                $updated = true;
+            } elseif (in_array($key, self::$push2module)) {
+                $module[$key] = $val;
+            } elseif (in_array($key, self::$push_ignored) == false) {
+                $k = ($module['type'] ?? '?') . '.' . $key;
+                if (in_array($k, $unknown_keys) == false) {
+                    $unknown_keys[] = $k;
+                }
+            }
+        }
+
+        if ($updated) {
+            $dashboard['time_utc'] = $ts;
+
+            // Tages-Minimum/-Maximum nachführen, die vollständige Abfrage liefert die Werte von Netatmo
+            if (isset($push_module['temperature'])) {
+                $temp = $push_module['temperature'];
+                $today = date('Ymd', $ts);
+                $max_date = (int) ($dashboard['date_max_temp'] ?? 0);
+                $min_date = (int) ($dashboard['date_min_temp'] ?? 0);
+                if (isset($dashboard['max_temp']) == false || date('Ymd', $max_date) != $today || $temp > $dashboard['max_temp']) {
+                    $dashboard['max_temp'] = $temp;
+                    $dashboard['date_max_temp'] = $ts;
+                }
+                if (isset($dashboard['min_temp']) == false || date('Ymd', $min_date) != $today || $temp < $dashboard['min_temp']) {
+                    $dashboard['min_temp'] = $temp;
+                    $dashboard['date_min_temp'] = $ts;
+                }
+            }
+
+            $module['dashboard_data'] = $dashboard;
+        }
+
+        return $module;
+    }
+
+    private function AddWebhook()
+    {
+        if ($this->CheckStatus() == self::$STATUS_INVALID) {
+            $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
+            return;
+        }
+
+        $register_webhook = $this->ReadPropertyBoolean('register_webhook');
+        if ($register_webhook == false) {
+            $this->SendDebug(__FUNCTION__, 'don\'t register webhook', 0);
+            return;
+        }
+
+        $access_token = $this->GetApiAccessToken();
+        if ($access_token == false) {
+            return;
+        }
+
+        $this->do_AddWebhook($access_token);
+    }
+
+    private function do_WebhookRequest($access_token, $mode, $postdata, &$jdata)
+    {
+        $header = [
+            'Accept: application/json',
+            'Authorization: Bearer ' . $access_token,
+        ];
+        if ($mode == 'POST') {
+            $header[] = 'Content-Type: application/json';
+        }
+
+        $url = 'https://' . self::$api_server . '/webhooks/v1';
+
+        $jdata = false;
+        $data = '';
+        $err = '';
+        $statuscode = $this->do_HttpRequest($url, $header, $postdata, $mode, $data, $err);
+        if ($statuscode == 0) {
+            $jdata = @json_decode((string) $data, true);
+            $this->SendDebug(__FUNCTION__, 'mode=' . $mode . ', jdata=' . print_r($jdata, true), 0);
+            $status = is_array($jdata) ? ($jdata['status'] ?? '') : '';
+            if ($status != 'ok') {
+                $err = 'got status "' . $status . '"';
+                $statuscode = self::$IS_INVALIDDATA;
+            }
+        }
+        if ($statuscode) {
+            $this->LogMessage('url=' . $url . ', mode=' . $mode . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
+            $this->SendDebug(__FUNCTION__, 'mode=' . $mode . ', ' . $err, 0);
+            $this->MaintainStatus($statuscode);
+            return false;
+        }
+
+        $this->MaintainStatus(IS_ACTIVE);
+        return true;
+    }
+
+    private function do_AddWebhook($access_token)
+    {
+        $register_webhook = $this->ReadPropertyBoolean('register_webhook');
+        if ($register_webhook == false) {
+            $this->SetBuffer('WebhookRegistered', '');
+            return;
+        }
+
+        $webhook_url = $this->GetWebhookUrl();
+        if ($webhook_url == '') {
+            $this->SendDebug(__FUNCTION__, 'webhook-url missing', 0);
+            $this->SetBuffer('WebhookRegistered', '');
+            return;
+        }
+        $this->SendDebug(__FUNCTION__, 'webhook_url=' . $webhook_url, 0);
+
+        $this->SetBuffer('WebhookRegistered', '');
+
+        $jdata = false;
+        if ($this->do_WebhookRequest($access_token, 'GET', '', $jdata) == false) {
+            return;
+        }
+
+        $add = true;
+        $del = false;
+        foreach ((array) ($jdata['body'] ?? []) as $e) {
+            if (is_array($e) && ($e['url'] ?? '') == $webhook_url) {
+                $add = false;
+            } else {
+                $del = true;
+            }
+        }
+        $this->SendDebug(__FUNCTION__, 'add=' . $this->bool2str($add) . ', del=' . $this->bool2str($del), 0);
+
+        if ($del) {
+            if ($this->do_WebhookRequest($access_token, 'DELETE', '', $jdata) == false) {
+                return;
+            }
+            // DELETE entfernt alle Webhooks (der App), also auch die eigene URL => neu anlegen
+            $add = true;
+        }
+
+        if ($add) {
+            $postdata = json_encode(['url' => $webhook_url]);
+            if ($this->do_WebhookRequest($access_token, 'POST', $postdata, $jdata) == false) {
+                return;
+            }
+            $this->LogMessage('webhook registered: ' . $webhook_url, KL_NOTIFY);
+        }
+
+        $this->SetBuffer('WebhookRegistered', $webhook_url);
+    }
+
+    private function DropWebhook()
+    {
+        if ($this->CheckStatus() == self::$STATUS_INVALID) {
+            $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
+            return;
+        }
+
+        $access_token = $this->GetApiAccessToken();
+        if ($access_token == false) {
+            return;
+        }
+
+        $jdata = false;
+        if ($this->do_WebhookRequest($access_token, 'DELETE', '', $jdata)) {
+            $this->SetBuffer('WebhookRegistered', '');
+        }
+    }
+
+    private function ListWebhooks()
+    {
+        if ($this->CheckStatus() == self::$STATUS_INVALID) {
+            $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
+            $this->PopupMessage($this->GetStatusText());
+            return;
+        }
+
+        $access_token = $this->GetApiAccessToken();
+        if ($access_token == false) {
+            $this->PopupMessage($this->Translate('no access token'));
+            return;
+        }
+
+        $jdata = false;
+        if ($this->do_WebhookRequest($access_token, 'GET', '', $jdata) == false) {
+            $this->PopupMessage($this->Translate('query failed'));
+            return;
+        }
+
+        $urls = [];
+        foreach ((array) ($jdata['body'] ?? []) as $e) {
+            $urls[] = is_array($e) ? ($e['url'] ?? json_encode($e)) : (string) $e;
+        }
+        $msg = $this->Translate('registered webhooks') . ': ' . (count($urls) ? implode(', ', $urls) : '-');
+
+        $s = $this->GetBuffer('LastWebhookData');
+        $j = @json_decode((string) $s, true);
+        if ($j != false) {
+            $msg .= PHP_EOL . PHP_EOL . $this->Translate('last received data') . ' (' . date('d.m.Y H:i:s', (int) ($j['tstamp'] ?? 0)) . '):' . PHP_EOL . json_encode($j['data'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        }
+        $this->PopupMessage($msg);
     }
 }

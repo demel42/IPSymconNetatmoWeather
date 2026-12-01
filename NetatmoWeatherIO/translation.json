@@ -77,6 +77,26 @@
 
 			"Login was successful": "Login war erfolgreich",
 			"Login was not successful": "Login war nicht erfolgreich",
+			"Login link is invalid, expired or has already been used - please reload the instance configuration and restart the login": "Login-Link ist ungültig, abgelaufen oder wurde bereits benutzt - bitte die Instanz-Konfiguration neu laden und den Login erneut starten",
+
+			"__function__": "Webhook",
+			"Webhook is already in use": "Webhook wird bereits verwendet",
+			"Webhook must be specified": "Webhook muss angegeben sein",
+			"Neither the base URL is specified nor an active connect service is available": "Es ist weder die Basis-URL angegeben noch ein aktiver Connect-Dienst vorhanden",
+			"Webhook settings": "Webhook-Einstellungen",
+			"Webhook for receive data from Netatmo (must be reachable from internet)": "Webhook zum Empfang von Daten von Netatmo (muss aus dem Internet erreichbar sein)",
+			"Register Webhook": "Webhook registrieren",
+			"Drop Webhook": "Webhook löschen",
+			"Show registered webhooks": "Registrierte Webhooks anzeigen",
+			"the base-URL will extended with": "die Basis-URL wird ergänzt um",
+			" ... if not given, the Connect-URL is used": " ... falls nicht angegeben, wird die Connect-URL verwendet",
+			"Base-URL": "Basis-URL",
+			"Update interval with active webhook": "Aktualisierungsintervall bei aktivem Webhook",
+			"no access token": "kein Access-Token",
+			"query failed": "Abfrage fehlgeschlagen",
+			"registered webhooks": "registrierte Webhooks",
+			"last received data": "zuletzt empfangene Daten",
+			"Registration of the webhook is not enabled (setting \"Register Webhook\" must be saved first)": "Die Registrierung des Webhooks ist nicht aktiviert (Einstellung \"Webhook registrieren\" muss zuerst gespeichert werden)",
 
 			"__end__": ""
 		}
