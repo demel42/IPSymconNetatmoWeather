@@ -283,6 +283,7 @@ class NetatmoWeatherIO extends IPSModule
                 return;
             }
             if ($this->OAuthStep2($_GET)) {
+                $this->AddModuleActivity('login successful', 0);
                 $this->ClearOAuthState();
                 // offene Instanz-Konfigurationen neu aufbauen, damit der Login-Button den neuen state enthält
                 $this->ReloadForm();
@@ -890,6 +891,7 @@ class NetatmoWeatherIO extends IPSModule
 
         $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
+        $formActions[] = $this->GetModuleActivityFormAction();
 
         return $formActions;
     }
@@ -1254,6 +1256,7 @@ class NetatmoWeatherIO extends IPSModule
             }
             $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
             $this->SendDebug(__FUNCTION__, $err, 0);
+            $this->AddModuleActivity('fetch: failed (' . $err . ')', 0);
             $this->SetBuffer('LastData', '');
             $this->MaintainStatus($statuscode);
             return;
@@ -1262,9 +1265,22 @@ class NetatmoWeatherIO extends IPSModule
         $this->SendData($data);
         $this->SetBuffer('LastData', $data);
 
+        $this->AddModuleActivity('fetch: ' . $this->DataTimeInfo($jdata), 0);
+
         $this->MaintainStatus(IS_ACTIVE);
 
         $this->SetUpdateInterval();
+    }
+
+    // Zeitpunkt der Messdaten der Station(en) als kompakter Text für die Modul-Aktivität
+    private function DataTimeInfo($jdata)
+    {
+        $s = [];
+        foreach ((array) $this->GetArrayElem($jdata, 'body.devices', []) as $device) {
+            $ts = (int) $this->GetArrayElem($device, 'dashboard_data.time_utc', 0);
+            $s[] = 'measured=' . ($ts ? date('H:i:s', $ts) : '-');
+        }
+        return $s != [] ? implode(', ', $s) : 'no station';
     }
 
     private function do_HttpRequest($url, $header, $postdata, $mode, &$data, &$err)
@@ -1449,6 +1465,7 @@ class NetatmoWeatherIO extends IPSModule
         if (hash_equals($hash, $x_netatmo_secret) == false) {
             $this->SendDebug(__FUNCTION__, 'signature mismatch', 0);
             $this->LogMessage('webhook: signature mismatch', KL_WARNING);
+            $this->AddModuleActivity('webhook: rejected (signature mismatch)', 0);
             http_response_code(401);
             die('bad data');
         }
@@ -1471,16 +1488,19 @@ class NetatmoWeatherIO extends IPSModule
         switch ($push_type) {
             case 'webhook_activation':
                 // Bestätigung der Registrierung, enthält keine Daten
+                $this->AddModuleActivity('webhook: activation', 0);
                 break;
             case 'webhook_deletion':
                 // Bestätigung der Löschung; kommt ggf. verzögert bzw. mehrfach (auch nach erneuter
                 // Registrierung), deshalb keine Auswertung (Status der Registrierung ermittelt do_AddWebhook())
+                $this->AddModuleActivity('webhook: deletion', 0);
                 break;
             case 'device_event':
                 $this->ProcessDeviceEvent($jdata);
                 break;
             default:
                 $this->LogMessage('webhook: unknown push_type "' . $push_type . '", data=' . $data, KL_NOTIFY);
+                $this->AddModuleActivity('webhook: unknown push_type "' . $push_type . '"', 0);
                 break;
         }
     }
@@ -1490,7 +1510,7 @@ class NetatmoWeatherIO extends IPSModule
         'temperature'       => 'Temperature',
         'humidity'          => 'Humidity',
         'co2'               => 'CO2',
-        'noise_current'     => 'Noise',
+        'noise_avg'         => 'Noise', // mittlerer Schallpegel (wie in der App), nicht 'noise_current'
         'pressure_sea'      => 'Pressure',
         'pressure_abs'      => 'AbsolutePressure',
         'trend_temperature' => 'temp_trend',
@@ -1511,7 +1531,7 @@ class NetatmoWeatherIO extends IPSModule
     private static $push_ignored = [
         'id',
         'timestamp',
-        'noise_avg',
+        'noise_current',
         'hw_version',
         'co2_calibrating',
         'homekit_migrated',
@@ -1525,6 +1545,7 @@ class NetatmoWeatherIO extends IPSModule
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
+            $this->AddModuleActivity('webhook: device_event, skipped (' . $this->GetStatusText() . ')', 0);
             return;
         }
 
@@ -1543,6 +1564,7 @@ class NetatmoWeatherIO extends IPSModule
         }
         if ($dev_idx === false) {
             $this->SendDebug(__FUNCTION__, 'no data for device "' . $device_id . '" => full update', 0);
+            $this->AddModuleActivity('webhook: device_event, no data for device => full update', 0);
             $this->MaintainTimer('UpdateData', 1000);
             return;
         }
@@ -1576,6 +1598,7 @@ class NetatmoWeatherIO extends IPSModule
             if ($found == false) {
                 // neues Modul, Typ und Name sind nur über die vollständige Abfrage verfügbar
                 $this->SendDebug(__FUNCTION__, 'unknown module "' . $module_id . '" => full update', 0);
+                $this->AddModuleActivity('webhook: device_event, unknown module => full update', 0);
                 $this->MaintainTimer('UpdateData', 1000);
             }
         }
@@ -1596,6 +1619,17 @@ class NetatmoWeatherIO extends IPSModule
 
         $this->SendData($data);
         $this->SetBuffer('LastData', $data);
+
+        $info = 'webhook: device_event, ' . count($push_modules) . ' module(s), ' . $this->DataTimeInfo($netatmo);
+        // laut Netatmo-Doku gibt es eine sequence_id; bisher (12/2026) bei der Wetterstation nicht gesehen
+        $seq = $jdata['sequence_id'] ?? ($jdata['extra_params']['sequence_id'] ?? null);
+        if ($seq !== null) {
+            $info .= ', seq=' . (is_scalar($seq) ? $seq : json_encode($seq));
+        }
+        if ($unknown_keys != []) {
+            $info .= ', unknown fields';
+        }
+        $this->AddModuleActivity($info, 0);
     }
 
     private function MergePushModule($module, $push_module, $ts, &$unknown_keys)
@@ -1690,6 +1724,7 @@ class NetatmoWeatherIO extends IPSModule
         }
         if ($statuscode) {
             $this->LogMessage('url=' . $url . ', mode=' . $mode . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
+            $this->AddModuleActivity('webhook ' . $mode . ': failed (' . $err . ')', 0);
             $this->SendDebug(__FUNCTION__, 'mode=' . $mode . ', ' . $err, 0);
             $this->MaintainStatus($statuscode);
             return false;
@@ -1747,6 +1782,7 @@ class NetatmoWeatherIO extends IPSModule
                 return;
             }
             $this->LogMessage('webhook registered: ' . $webhook_url, KL_NOTIFY);
+            $this->AddModuleActivity('webhook registered', 0);
         }
 
         $this->SetBuffer('WebhookRegistered', $webhook_url);
@@ -1767,6 +1803,7 @@ class NetatmoWeatherIO extends IPSModule
         $jdata = false;
         if ($this->do_WebhookRequest($access_token, 'DELETE', '', $jdata)) {
             $this->SetBuffer('WebhookRegistered', '');
+            $this->AddModuleActivity('webhook dropped', 0);
         }
     }
 

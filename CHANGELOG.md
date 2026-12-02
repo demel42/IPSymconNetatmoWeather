@@ -1,5 +1,9 @@
 # Versions-Historie
 
+- 1.53.1 @ 02.12.2026 10:31
+  - Neu: Modul-Aktivität (I/O): Webhook-Meldungen, Abrufe, Registrierung des Webhooks und Login werden mit dem Zeitpunkt der Messdaten protokolliert (Anzeige in der Instanz-Konfiguration unter „Modul-Aktivität“)
+  - Fix: Webhook: Lautstärke wird aus dem mittleren Schallpegel (`noise_avg`) übernommen statt aus dem aktuellen Wert
+
 - 1.53 @ 01.12.2026 14:23
   - Neu: Webhook (Netatmo-API `/webhooks/v1`): neue Messwerte werden von Netatmo gemeldet und direkt übernommen; die regelmäßige Abfrage erfolgt dann mit eigenem Intervall (Standard 60 min) und ergänzt nur noch fehlende Daten
   - Fix: Update-Timer läuft bei ungültiger Konfiguration nicht mehr bzw. startet nach Login/Setzen des Refresh-Token wieder
