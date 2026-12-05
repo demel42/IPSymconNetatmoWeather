@@ -1,5 +1,16 @@
 # Versions-Historie
 
+- 1.54 @ 05.12.2026 18:45
+  - Neu: Client-Secret, Token und Codes (I/O) sowie das Wunderground-Passwort (Station/Modul) werden im Debug maskiert; Schalter „Geheimnisse im Debug anzeigen“ unter „Information“
+  - Fix: ist der Refresh-Token ungültig (abgelaufen bzw. widerrufen), wird die Instanz auf „nicht angemeldet“ gesetzt statt den Abruf endlos zu wiederholen; Meldung im Log
+  - Fix: keine Warnung im Log mehr, wenn der Login-Callback doppelt kommt (Code bereits eingelöst)
+  - Fix: Mindestversion im README auf 6.2 korrigiert (wie in library.json)
+  - interne Änderungen
+    - HTTP-Fehler enthalten die Fehlerangabe von Netatmo
+  - update submodule CommonStubs
+    - Neu: MaskSecrets() zum Ausblenden von Geheimnissen im Debug
+    - Fix: UnregisterHook(); Tippfehler im Funktionsnamen UnregisterOAuth()
+
 - 1.53.1 @ 02.12.2026 10:31
   - Neu: Modul-Aktivität (I/O): Webhook-Meldungen, Abrufe, Registrierung des Webhooks und Login werden mit dem Zeitpunkt der Messdaten protokolliert (Anzeige in der Instanz-Konfiguration unter „Modul-Aktivität“)
   - Fix: Webhook: Lautstärke wird aus dem mittleren Schallpegel (`noise_avg`) übernommen statt aus dem aktuellen Wert

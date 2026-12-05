@@ -246,8 +246,8 @@ class NetatmoWeatherIO extends IPSModule
 
     protected function ProcessHookData()
     {
-        $this->SendDebug(__FUNCTION__, '_SERVER=' . print_r($_SERVER, true), 0);
-        $this->SendDebug(__FUNCTION__, '_GET=' . print_r($_GET, true), 0);
+        $this->SendDebug(__FUNCTION__, '_SERVER=' . $this->MaskDebug($_SERVER), 0);
+        $this->SendDebug(__FUNCTION__, '_GET=' . $this->MaskDebug($_GET), 0);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -295,6 +295,11 @@ class NetatmoWeatherIO extends IPSModule
         }
         http_response_code(404);
         die('File not found!');
+    }
+
+    private function MaskDebug($data)
+    {
+        return $this->MaskSecrets($data, [], ['code']);
     }
 
     private function build_url($url, $params)
@@ -348,7 +353,7 @@ class NetatmoWeatherIO extends IPSModule
 
         $url = 'https://oauth.ipmagic.de/access_token/' . $this->oauthIdentifer;
         $this->SendDebug(__FUNCTION__, 'url=' . $url, 0);
-        $this->SendDebug(__FUNCTION__, '    content=' . print_r($content, true), 0);
+        $this->SendDebug(__FUNCTION__, '    content=' . $this->MaskDebug($content), 0);
 
         $headerfields = [
             'Content-Type' => 'application/x-www-form-urlencoded',
@@ -412,7 +417,7 @@ class NetatmoWeatherIO extends IPSModule
 
             $this->SendDebug(__FUNCTION__, ' => head=' . $head, 0);
             if ($body == '' || ctype_print($body)) {
-                $this->SendDebug(__FUNCTION__, ' => body=' . $body, 0);
+                $this->SendDebug(__FUNCTION__, $this->MaskDebug(' => body=' . $body), 0);
             } else {
                 $this->SendDebug(__FUNCTION__, ' => body potentially contains binary data, size=' . strlen($body), 0);
             }
@@ -459,14 +464,14 @@ class NetatmoWeatherIO extends IPSModule
 
     private function FetchRefreshToken($code)
     {
-        $this->SendDebug(__FUNCTION__, 'code=' . $code, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('code=' . $code), 0);
         $jdata = $this->Call4AccessToken(['code' => $code]);
         if ($jdata == false) {
             $this->SendDebug(__FUNCTION__, 'got no token', 0);
             $this->SetBuffer('ApiAccessToken', '');
             return false;
         }
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
         $access_token = $jdata['access_token'] ?? '';
         $expiration = time() + (int) ($jdata['expires_in'] ?? 0);
         $refresh_token = $jdata['refresh_token'];
@@ -496,14 +501,14 @@ class NetatmoWeatherIO extends IPSModule
                     $access_token = '';
                 }
                 if ($access_token != '') {
-                    $this->SendDebug(__FUNCTION__, 'access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
+                    $this->SendDebug(__FUNCTION__, $this->MaskDebug('access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration)), 0);
                     return $access_token;
                 }
             } else {
                 $this->SendDebug(__FUNCTION__, 'no saved access_token', 0);
             }
             $refresh_token = $this->ReadAttributeString('ApiRefreshToken');
-            $this->SendDebug(__FUNCTION__, 'refresh_token=' . $refresh_token, 0);
+            $this->SendDebug(__FUNCTION__, $this->MaskDebug('refresh_token=' . $refresh_token), 0);
             if ($refresh_token == '') {
                 $this->SendDebug(__FUNCTION__, 'has no refresh_token', 0);
                 $this->WriteAttributeString('ApiRefreshToken', '');
@@ -522,11 +527,11 @@ class NetatmoWeatherIO extends IPSModule
             $expiration = time() + (int) ($jdata['expires_in'] ?? 0);
             if (isset($jdata['refresh_token'])) {
                 $refresh_token = $jdata['refresh_token'];
-                $this->SendDebug(__FUNCTION__, 'new refresh_token=' . $refresh_token, 0);
+                $this->SendDebug(__FUNCTION__, $this->MaskDebug('new refresh_token=' . $refresh_token), 0);
                 $this->WriteAttributeString('ApiRefreshToken', $refresh_token);
             }
         }
-        $this->SendDebug(__FUNCTION__, 'new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration)), 0);
         $jtoken = [
             'access_token' => $access_token,
             'expiration'   => $expiration,
@@ -539,7 +544,7 @@ class NetatmoWeatherIO extends IPSModule
     protected function ProcessOAuthData()
     {
         if (isset($_GET['code']) == false) {
-            $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . print_r($_GET, true), 0);
+            $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . $this->MaskDebug($_GET), 0);
             $this->WriteAttributeString('ApiRefreshToken', '');
             $this->SetBuffer('ApiAccessToken', '');
             $this->MaintainTimer('UpdateData', 0);
@@ -550,7 +555,7 @@ class NetatmoWeatherIO extends IPSModule
         if ($refresh_token === false) {
             $refresh_token = '';
         }
-        $this->SendDebug(__FUNCTION__, 'refresh_token=' . $refresh_token, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('refresh_token=' . $refresh_token), 0);
         $this->WriteAttributeString('ApiRefreshToken', $refresh_token);
         if ($this->GetStatus() == self::$IS_NOLOGIN) {
             $this->MaintainTimer('UpdateData', 1000);
@@ -889,7 +894,7 @@ class NetatmoWeatherIO extends IPSModule
             'items'     => $items,
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 
@@ -1008,7 +1013,7 @@ class NetatmoWeatherIO extends IPSModule
     private function OAuthStep2($data)
     {
         if (isset($data['code']) == false) {
-            $this->SendDebug(__FUNCTION__, 'item "code" ist missing in data=' . print_r($data, true), 0);
+            $this->SendDebug(__FUNCTION__, 'item "code" ist missing in data=' . $this->MaskDebug($data), 0);
             if ($this->HasValidAccessToken()) {
                 $this->SendDebug(__FUNCTION__, 'valid access_token exists, status unchanged', 0);
             } else {
@@ -1035,7 +1040,7 @@ class NetatmoWeatherIO extends IPSModule
             'scope'         => implode(' ', self::$scopes),
         ];
 
-        $this->SendDebug(__FUNCTION__, 'postfields=' . print_r($postfields, true), 0);
+        $this->SendDebug(__FUNCTION__, 'postfields=' . $this->MaskDebug($postfields), 0);
         $header = $this->build_header($headerfields);
         $postdata = http_build_query($postfields);
 
@@ -1044,7 +1049,7 @@ class NetatmoWeatherIO extends IPSModule
         $statuscode = $this->do_HttpRequest($url, $header, $postdata, 'POST', $data, $err);
         if ($statuscode == 0) {
             $params = @json_decode((string) $data, true);
-            $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
+            $this->SendDebug(__FUNCTION__, 'params=' . $this->MaskDebug($params), 0);
             if (($params['access_token'] ?? '') == '') {
                 $statuscode = self::$IS_INVALIDDATA;
                 $err = "no 'access_token' in response";
@@ -1052,11 +1057,12 @@ class NetatmoWeatherIO extends IPSModule
         }
 
         if ($statuscode) {
-            $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
             $this->SendDebug(__FUNCTION__, $err, 0);
             if ($this->HasValidAccessToken()) {
+                // z. B. doppelter Callback: der Code ist bereits eingelöst
                 $this->SendDebug(__FUNCTION__, 'valid access_token exists, status unchanged', 0);
             } else {
+                $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
                 $this->MaintainStatus($statuscode);
                 $this->SetMultiBuffer('LastData', '');
             }
@@ -1066,7 +1072,7 @@ class NetatmoWeatherIO extends IPSModule
         $access_token = $params['access_token'];
         $expires_in = $params['expires_in'];
         $expiration = time() + $expires_in - 60;
-        $this->SendDebug(__FUNCTION__, 'new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration)), 0);
         $jtoken = [
             'access_token' => $access_token,
             'expiration'   => $expiration,
@@ -1076,7 +1082,7 @@ class NetatmoWeatherIO extends IPSModule
 
         if (isset($params['refresh_token'])) {
             $refresh_token = $params['refresh_token'];
-            $this->SendDebug(__FUNCTION__, 'new refresh_token=' . $refresh_token, 0);
+            $this->SendDebug(__FUNCTION__, $this->MaskDebug('new refresh_token=' . $refresh_token), 0);
             $this->WriteAttributeString('ApiRefreshToken', $refresh_token);
         }
 
@@ -1150,7 +1156,7 @@ class NetatmoWeatherIO extends IPSModule
                     $statuscode = $this->do_HttpRequest($url, '', $postdata, 'POST', $data, $err);
                     if ($statuscode == 0) {
                         $params = @json_decode((string) $data, true);
-                        $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
+                        $this->SendDebug(__FUNCTION__, 'params=' . $this->MaskDebug($params), 0);
                         if (($params['access_token'] ?? '') == '') {
                             $statuscode = self::$IS_INVALIDDATA;
                             $err = "no 'access_token' in response";
@@ -1158,8 +1164,18 @@ class NetatmoWeatherIO extends IPSModule
                     }
 
                     if ($statuscode) {
-                        $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
                         $this->SendDebug(__FUNCTION__, $err, 0);
+                        if ($postdata['grant_type'] == 'refresh_token' && strpos($err, 'invalid_grant') !== false) {
+                            // Refresh-Token ungültig (abgelaufen bzw. widerrufen) => erneute Anmeldung erforderlich
+                            $this->LogMessage('refresh token is invalid, a new login is required', KL_WARNING);
+                            $this->WriteAttributeString('ApiRefreshToken', '');
+                            $this->SetBuffer('ApiAccessToken', '');
+                            $this->MaintainTimer('UpdateData', 0);
+                            $this->MaintainStatus(self::$IS_NOLOGIN);
+                            $this->SetMultiBuffer('LastData', '');
+                            return false;
+                        }
+                        $this->LogMessage('url=' . $url . ', statuscode=' . $statuscode . ', err=' . $err, KL_WARNING);
                         $this->MaintainStatus($statuscode);
                         $this->SetMultiBuffer('LastData', '');
                         return false;
@@ -1168,7 +1184,7 @@ class NetatmoWeatherIO extends IPSModule
                     $access_token = $params['access_token'];
                     $expires_in = $params['expires_in'];
                     $expiration = time() + $expires_in - 60;
-                    $this->SendDebug(__FUNCTION__, 'new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
+                    $this->SendDebug(__FUNCTION__, $this->MaskDebug('new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration)), 0);
                     $jtoken = [
                         'access_token' => $access_token,
                         'expiration'   => $expiration,
@@ -1178,7 +1194,7 @@ class NetatmoWeatherIO extends IPSModule
 
                     if (isset($params['refresh_token'])) {
                         $refresh_token = $params['refresh_token'];
-                        $this->SendDebug(__FUNCTION__, 'new refresh_token=' . $refresh_token, 0);
+                        $this->SendDebug(__FUNCTION__, $this->MaskDebug('new refresh_token=' . $refresh_token), 0);
                         $this->WriteAttributeString('ApiRefreshToken', $refresh_token);
                     }
 
@@ -1292,10 +1308,10 @@ class NetatmoWeatherIO extends IPSModule
         $this->SendDebug(__FUNCTION__, 'http-' . $mode . ': url=' . $url, 0);
 
         if ($header != '') {
-            $this->SendDebug(__FUNCTION__, '    header=' . print_r($header, true), 0);
+            $this->SendDebug(__FUNCTION__, '    header=' . $this->MaskDebug($header), 0);
         }
         if ($postdata != '') {
-            $this->SendDebug(__FUNCTION__, '    postdata=' . print_r($postdata, true), 0);
+            $this->SendDebug(__FUNCTION__, '    postdata=' . $this->MaskDebug($postdata), 0);
         }
 
         $time_start = microtime(true);
@@ -1352,7 +1368,7 @@ class NetatmoWeatherIO extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's, attempts=' . $attempt, 0);
-        $this->SendDebug(__FUNCTION__, '    cdata=' . $cdata, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('    cdata=' . $cdata), 0);
 
         $statuscode = 0;
         $err = '';
@@ -1376,6 +1392,12 @@ class NetatmoWeatherIO extends IPSModule
             } else {
                 $statuscode = self::$IS_HTTPERROR;
                 $err = 'got http-code ' . $httpcode . ' (' . $this->HttpCode2Text($httpcode) . ')';
+                // Fehlerangabe von Netatmo übernehmen, z. B. {"error":"invalid_grant"} bzw. {"error":{"code":..,"message":".."}}
+                $jerr = @json_decode((string) $cdata, true);
+                if (is_array($jerr) && isset($jerr['error'])) {
+                    $e = is_array($jerr['error']) ? ($jerr['error']['message'] ?? json_encode($jerr['error'])) : (string) $jerr['error'];
+                    $err .= ', error=' . $e;
+                }
             }
         } elseif ($cdata == '') {
             $statuscode = self::$IS_NODATA;
@@ -1391,7 +1413,7 @@ class NetatmoWeatherIO extends IPSModule
         }
 
         $this->SendDebug(__FUNCTION__, '    statuscode=' . $statuscode . ', err=' . $err, 0);
-        $this->SendDebug(__FUNCTION__, '    data=' . $data, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('    data=' . $data), 0);
 
         $collectApiCallStats = $this->ReadPropertyBoolean('collectApiCallStats');
         if ($collectApiCallStats) {
@@ -1404,17 +1426,17 @@ class NetatmoWeatherIO extends IPSModule
     private function ClearToken()
     {
         $refresh_token = $this->ReadAttributeString('ApiRefreshToken');
-        $this->SendDebug(__FUNCTION__, 'clear refresh_token=' . $refresh_token, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('clear refresh_token=' . $refresh_token), 0);
         $this->WriteAttributeString('ApiRefreshToken', '');
 
         $access_token = $this->GetApiAccessToken();
-        $this->SendDebug(__FUNCTION__, 'clear access_token=' . $access_token, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('clear access_token=' . $access_token), 0);
         $this->SetBuffer('ApiAccessToken', '');
     }
 
     private function SetRefreshToken($refresh_token)
     {
-        $this->SendDebug(__FUNCTION__, 'set refresh_token=' . $refresh_token, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskDebug('set refresh_token=' . $refresh_token), 0);
         $this->WriteAttributeString('ApiRefreshToken', $refresh_token);
         $jtoken = [
             'access_token' => '',

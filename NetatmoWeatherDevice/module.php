@@ -996,7 +996,7 @@ class NetatmoWeatherDevice extends IPSModule
             ],
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -1129,7 +1129,7 @@ class NetatmoWeatherDevice extends IPSModule
 
         $url = $wunderground_url . '?ID=' . $wunderground_id . '&PASSWORD=' . $wunderground_key . '&action=updateraw' . $param;
 
-        $this->SendDebug(__FUNCTION__, 'http-get: url=' . $url, 0);
+        $this->SendDebug(__FUNCTION__, 'http-get: url=' . $this->MaskSecrets($url), 0);
         $time_start = microtime(true);
 
         $retries = 0;
