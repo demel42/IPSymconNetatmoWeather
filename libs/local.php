@@ -11,7 +11,7 @@ trait NetatmoWeatherLocalLib
     public static $IS_HTTPERROR = IS_EBASE + 14;
     public static $IS_INVALIDDATA = IS_EBASE + 15;
     public static $IS_NOSTATION = IS_EBASE + 16;
-    public static $IS_STATIONMISSІNG = IS_EBASE + 17;
+    public static $IS_STATIONMISSING = IS_EBASE + 17;
     public static $IS_NOLOGIN = IS_EBASE + 18;
 
     private function GetFormStatus()
@@ -25,7 +25,7 @@ trait NetatmoWeatherLocalLib
         $formStatus[] = ['code' => self::$IS_HTTPERROR, 'icon' => 'error', 'caption' => 'Instance is inactive (http error)'];
         $formStatus[] = ['code' => self::$IS_INVALIDDATA, 'icon' => 'error', 'caption' => 'Instance is inactive (invalid data)'];
         $formStatus[] = ['code' => self::$IS_NOSTATION, 'icon' => 'error', 'caption' => 'Instance is inactive (no station)'];
-        $formStatus[] = ['code' => self::$IS_STATIONMISSІNG, 'icon' => 'error', 'caption' => 'Instance is inactive (station missing)'];
+        $formStatus[] = ['code' => self::$IS_STATIONMISSING, 'icon' => 'error', 'caption' => 'Instance is inactive (station missing)'];
         $formStatus[] = ['code' => self::$IS_NOLOGIN, 'icon' => 'error', 'caption' => 'Instance is inactive (not logged in)'];
 
         return $formStatus;

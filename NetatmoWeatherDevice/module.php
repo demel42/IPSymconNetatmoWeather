@@ -1778,7 +1778,7 @@ class NetatmoWeatherDevice extends IPSModule
             }
             if ($station_found == false) {
                 $err = "station_id \"$station_id\" not found";
-                $statuscode = self::$IS_STATIONMISSІNG;
+                $statuscode = self::$IS_STATIONMISSING;
                 $do_abort = true;
             }
         } else {

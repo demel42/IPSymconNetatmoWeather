@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 1.54.1 @ 07.12.2026 12:49
+  - Fix: Schreibfehler in der Dokumentation
+  - interne Änderungen
+    - Bezeichner mit falschem Zeichen korrigiert
+
 - 1.54 @ 05.12.2026 18:45
   - Neu: Client-Secret, Token und Codes (I/O) sowie das Wunderground-Passwort (Station/Modul) werden im Debug maskiert; Schalter „Geheimnisse im Debug anzeigen“ unter „Information“
   - Fix: ist der Refresh-Token ungültig (abgelaufen bzw. widerrufen), wird die Instanz auf „nicht angemeldet“ gesetzt statt den Abruf endlos zu wiederholen; Meldung im Log
