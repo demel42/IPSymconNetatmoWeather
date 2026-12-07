@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.54.2 @ 07.12.2026 13:14
+  - Fix: nach einem Neustart konnte die Anmeldung bei Netatmo parallel erneuert werden (Datenabruf und Webhook-Registrierung gleichzeitig); dadurch wurde der zuerst geholte Access-Token ungültig und Abruf bzw. Webhook-Registrierung schlugen mit „http-code 403 (forbidden)“ fehl
+  - interne Änderungen
+    - Erneuerung des Access-Token per Semaphore abgesichert
+    - Webhook wird nach dem Neustart nur noch über den ersten Datenabruf registriert, nicht mehr zusätzlich über eine parallele Aktion
+
 - 1.54.1 @ 07.12.2026 12:49
   - Fix: Schreibfehler in der Dokumentation
   - interne Änderungen
