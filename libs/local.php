@@ -83,78 +83,314 @@ trait NetatmoWeatherLocalLib
     public static $TREND_STABLE = 0;
     public static $TREND_UP = 1;
 
+    // Definition der eigenen Variablenprofile (für CreateVarProfile() bzw. VarProfile2Presentation())
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'Netatmo.Temperatur':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => -25,
+                    'max'          => 45,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Temperature',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Humidity':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.absHumidity':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' g/m³',
+                    'min'          => 0,
+                    'max'          => 80,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Dewpoint':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => -10,
+                    'max'          => 40,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Heatindex':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => 0,
+                    'max'          => 60,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Temperature',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Pressure':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' mbar',
+                    'min'          => 500,
+                    'max'          => 1200,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.WindSpeed':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' km/h',
+                    'min'          => 0,
+                    'max'          => 150,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindSpeed',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.WindStrength':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' bft',
+                    'min'          => 0,
+                    'max'          => 13,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindSpeed',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.WindAngle':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °',
+                    'min'          => 0,
+                    'max'          => 360,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindDirection',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.WindDirection':
+                $def = [
+                    'varType'      => VARIABLETYPE_STRING,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindDirection',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Rainfall':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' mm',
+                    'min'          => 0,
+                    'max'          => 60,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Rainfall',
+                    'associations' => [],
+                ];
+                break;
+            case 'Netatmo.Noise':
+                $associations = [
+                    ['Wert' =>  0, 'Name' => '%d', 'Farbe' => 0x008040],
+                    ['Wert' => 40, 'Name' => '%d', 'Farbe' => 0xFFFF31],
+                    ['Wert' => 65, 'Name' => '%d', 'Farbe' => 0xFF8000],
+                    ['Wert' => 95, 'Name' => '%d', 'Farbe' => 0xFF0000],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' dB',
+                    'min'          => 0,
+                    'max'          => 130,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Speaker',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.CO2':
+                $associations = [
+                    ['Wert' =>    0, 'Name' => '%d', 'Farbe' => 0x008000],
+                    ['Wert' => 1000, 'Name' => '%d', 'Farbe' => 0xFFFF00],
+                    ['Wert' => 1250, 'Name' => '%d', 'Farbe' => 0xFF8000],
+                    ['Wert' => 1300, 'Name' => '%d', 'Farbe' => 0xFF0000],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' ppm',
+                    'min'          => 250,
+                    'max'          => 2000,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.Alarm':
+                $associations = [
+                    ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
+                    ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Alert',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.Wifi':
+                $associations = [
+                    ['Wert' => self::$WIFI_BAD, 'Name' => $this->Translate('bad'), 'Farbe' => 0xEE0000],
+                    ['Wert' => self::$WIFI_AVERAGE, 'Name' => $this->Translate('average'), 'Farbe' => 0xFFFF00],
+                    ['Wert' => self::$WIFI_GOOD, 'Name' => $this->Translate('good'), 'Farbe' => 0x32CD32],
+                    ['Wert' => self::$WIFI_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x228B22],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Intensity',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.RfSignal':
+                $associations = [
+                    ['Wert' => self::$SIGNAL_STATUS_VERYLOW, 'Name' => $this->Translate('very low'), 'Farbe' => 0xEE0000],
+                    ['Wert' => self::$SIGNAL_STATUS_LOW, 'Name' => $this->Translate('low'), 'Farbe' => 0xFFA500],
+                    ['Wert' => self::$SIGNAL_STATUS_MEDIUM, 'Name' => $this->Translate('medium'), 'Farbe' => 0xFFFF00],
+                    ['Wert' => self::$SIGNAL_STATUS_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x32CD32],
+                    ['Wert' => self::$SIGNAL_STATUS_FULL, 'Name' => $this->Translate('full'), 'Farbe' => 0x228B22],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Intensity',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.Battery':
+                $associations = [
+                    ['Wert' => self::$BATTERY_EMPTY, 'Name' => $this->Translate('empty'), 'Farbe' => 0xEE0000],
+                    ['Wert' => self::$BATTERY_LOW, 'Name' => $this->Translate('low'), 'Farbe' => 0xFFA500],
+                    ['Wert' => self::$BATTERY_MEDIUM, 'Name' => $this->Translate('medium'), 'Farbe' => 0xFFFF00],
+                    ['Wert' => self::$BATTERY_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x32CD32],
+                    ['Wert' => self::$BATTERY_FULL, 'Name' => $this->Translate('full'), 'Farbe' => 0x228B22],
+                    ['Wert' => self::$BATTERY_MAX, 'Name' => $this->Translate('max'), 'Farbe' => 0x228B22],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Intensity',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'Netatmo.Trend':
+                $associations = [
+                    ['Wert' => self::$TREND_DOWN, 'Name' => $this->Translate('down'), 'Farbe' => -1],
+                    ['Wert' => self::$TREND_STABLE, 'Name' => $this->Translate('stable'), 'Farbe' => -1],
+                    ['Wert' => self::$TREND_UP, 'Name' => $this->Translate('up'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $this->CreateVarProfile('Netatmo.Temperatur', VARIABLETYPE_FLOAT, ' °C', -25, 45, 0, 1, 'Temperature', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.Humidity', VARIABLETYPE_FLOAT, ' %', 0, 100, 0, 0, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.absHumidity', VARIABLETYPE_FLOAT, ' g/m³', 0, 80, 0, 0, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.Dewpoint', VARIABLETYPE_FLOAT, ' °C', -10, 40, 0, 0, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.Heatindex', VARIABLETYPE_FLOAT, ' °C', 0, 60, 0, 0, 'Temperature', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.Pressure', VARIABLETYPE_FLOAT, ' mbar', 500, 1200, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.WindSpeed', VARIABLETYPE_FLOAT, ' km/h', 0, 150, 0, 0, 'WindSpeed', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.WindStrength', VARIABLETYPE_INTEGER, ' bft', 0, 13, 0, 0, 'WindSpeed', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.WindAngle', VARIABLETYPE_INTEGER, ' °', 0, 360, 0, 0, 'WindDirection', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.WindDirection', VARIABLETYPE_STRING, '', 0, 0, 0, 0, 'WindDirection', [], $reInstall);
-        $this->CreateVarProfile('Netatmo.Rainfall', VARIABLETYPE_FLOAT, ' mm', 0, 60, 0, 1, 'Rainfall', [], $reInstall);
-
-        $associations = [
-            ['Wert' =>  0, 'Name' => '%d', 'Farbe' => 0x008040],
-            ['Wert' => 40, 'Name' => '%d', 'Farbe' => 0xFFFF31],
-            ['Wert' => 65, 'Name' => '%d', 'Farbe' => 0xFF8000],
-            ['Wert' => 95, 'Name' => '%d', 'Farbe' => 0xFF0000],
+        $idents = [
+            'Netatmo.Temperatur',
+            'Netatmo.Humidity',
+            'Netatmo.absHumidity',
+            'Netatmo.Dewpoint',
+            'Netatmo.Heatindex',
+            'Netatmo.Pressure',
+            'Netatmo.WindSpeed',
+            'Netatmo.WindStrength',
+            'Netatmo.WindAngle',
+            'Netatmo.WindDirection',
+            'Netatmo.Rainfall',
+            'Netatmo.Noise',
+            'Netatmo.CO2',
+            'Netatmo.Alarm',
+            'Netatmo.Wifi',
+            'Netatmo.RfSignal',
+            'Netatmo.Battery',
+            'Netatmo.Trend',
         ];
-        $this->CreateVarProfile('Netatmo.Noise', VARIABLETYPE_INTEGER, ' dB', 0, 130, 0, 1, 'Speaker', $associations, $reInstall);
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
 
-        $associations = [
-            ['Wert' =>    0, 'Name' => '%d', 'Farbe' => 0x008000],
-            ['Wert' => 1000, 'Name' => '%d', 'Farbe' => 0xFFFF00],
-            ['Wert' => 1250, 'Name' => '%d', 'Farbe' => 0xFF8000],
-            ['Wert' => 1300, 'Name' => '%d', 'Farbe' => 0xFF0000],
-        ];
-        $this->CreateVarProfile('Netatmo.CO2', VARIABLETYPE_INTEGER, ' ppm', 250, 2000, 0, 1, 'Gauge', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Netatmo.Alarm', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 1, 'Alert', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$WIFI_BAD, 'Name' => $this->Translate('bad'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$WIFI_AVERAGE, 'Name' => $this->Translate('average'), 'Farbe' => 0xFFFF00],
-            ['Wert' => self::$WIFI_GOOD, 'Name' => $this->Translate('good'), 'Farbe' => 0x32CD32],
-            ['Wert' => self::$WIFI_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x228B22],
-        ];
-        $this->CreateVarProfile('Netatmo.Wifi', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, 'Intensity', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$SIGNAL_STATUS_VERYLOW, 'Name' => $this->Translate('very low'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$SIGNAL_STATUS_LOW, 'Name' => $this->Translate('low'), 'Farbe' => 0xFFA500],
-            ['Wert' => self::$SIGNAL_STATUS_MEDIUM, 'Name' => $this->Translate('medium'), 'Farbe' => 0xFFFF00],
-            ['Wert' => self::$SIGNAL_STATUS_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x32CD32],
-            ['Wert' => self::$SIGNAL_STATUS_FULL, 'Name' => $this->Translate('full'), 'Farbe' => 0x228B22],
-        ];
-        $this->CreateVarProfile('Netatmo.RfSignal', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, 'Intensity', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$BATTERY_EMPTY, 'Name' => $this->Translate('empty'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$BATTERY_LOW, 'Name' => $this->Translate('low'), 'Farbe' => 0xFFA500],
-            ['Wert' => self::$BATTERY_MEDIUM, 'Name' => $this->Translate('medium'), 'Farbe' => 0xFFFF00],
-            ['Wert' => self::$BATTERY_HIGH, 'Name' => $this->Translate('high'), 'Farbe' => 0x32CD32],
-            ['Wert' => self::$BATTERY_FULL, 'Name' => $this->Translate('full'), 'Farbe' => 0x228B22],
-            ['Wert' => self::$BATTERY_MAX, 'Name' => $this->Translate('max'), 'Farbe' => 0x228B22],
-        ];
-        $this->CreateVarProfile('Netatmo.Battery', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, 'Intensity', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$TREND_DOWN, 'Name' => $this->Translate('down'), 'Farbe' => -1],
-            ['Wert' => self::$TREND_STABLE, 'Name' => $this->Translate('stable'), 'Farbe' => -1],
-            ['Wert' => self::$TREND_UP, 'Name' => $this->Translate('up'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('Netatmo.Trend', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 }

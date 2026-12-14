@@ -64,6 +64,8 @@ class NetatmoWeatherDevice extends IPSModule
         $this->RegisterPropertyBoolean('with_signal', false);
         $this->RegisterPropertyBoolean('with_battery', false);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterPropertyString('hook', '/hook/NetatmoWeather');
 
         if (IPS_GetKernelVersion() < 7.0) {
@@ -241,92 +243,92 @@ class NetatmoWeatherDevice extends IPSModule
                 // station-global vars
                 $this->MaintainVariable('Status', $this->Translate('State'), VARIABLETYPE_BOOLEAN, '~Alert.Reversed', $vpos++, true);
                 $this->MaintainVariable('LastContact', $this->Translate('last transmission'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_contact);
-                $this->MaintainVariable('Wifi', $this->Translate('Strength of wifi-signal'), VARIABLETYPE_INTEGER, 'Netatmo.Wifi', $vpos++, $with_signal);
-                $this->MaintainVariable('ModuleAlarm', $this->Translate('station or modules don\'t communicate'), VARIABLETYPE_BOOLEAN, 'Netatmo.Alarm', $vpos++, true);
-                $this->MaintainVariable('BatteryAlarm', $this->Translate('Battery of one or more modules ist low or empty'), VARIABLETYPE_BOOLEAN, 'Netatmo.Alarm', $vpos++, true);
+                $this->CommonMaintainVariable('Wifi', $this->Translate('Strength of wifi-signal'), VARIABLETYPE_INTEGER, 'Netatmo.Wifi', $vpos++, $with_signal);
+                $this->CommonMaintainVariable('ModuleAlarm', $this->Translate('station or modules don\'t communicate'), VARIABLETYPE_BOOLEAN, 'Netatmo.Alarm', $vpos++, true);
+                $this->CommonMaintainVariable('BatteryAlarm', $this->Translate('Battery of one or more modules ist low or empty'), VARIABLETYPE_BOOLEAN, 'Netatmo.Alarm', $vpos++, true);
                 $this->MaintainVariable('StatusBox', $this->Translate('State of station and modules'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, $with_status_box);
                 $this->MaintainVariable('Wunderground', $this->Translate('State of upload to wunderground'), VARIABLETYPE_BOOLEAN, '~Alert.Reversed', $vpos++, $with_wunderground);
                 break;
             case 'NAMain':
                 // Basismodul
-                $this->MaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
-                $this->MaintainVariable('CO2', $this->Translate('CO2'), VARIABLETYPE_INTEGER, 'Netatmo.CO2', $vpos++, true);
-                $this->MaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
-                $this->MaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
-                $this->MaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
-                $this->MaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
-                $this->MaintainVariable('Noise', $this->Translate('Noise'), VARIABLETYPE_INTEGER, 'Netatmo.Noise', $vpos++, true);
-                $this->MaintainVariable('Pressure', $this->Translate('Air pressure'), VARIABLETYPE_FLOAT, 'Netatmo.Pressure', $vpos++, true);
-                $this->MaintainVariable('AbsolutePressure', $this->Translate('absolute pressure'), VARIABLETYPE_FLOAT, 'Netatmo.Pressure', $vpos++, $with_absolute_pressure);
-                $this->MaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
+                $this->CommonMaintainVariable('CO2', $this->Translate('CO2'), VARIABLETYPE_INTEGER, 'Netatmo.CO2', $vpos++, true);
+                $this->CommonMaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
+                $this->CommonMaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
+                $this->CommonMaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
+                $this->CommonMaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
+                $this->CommonMaintainVariable('Noise', $this->Translate('Noise'), VARIABLETYPE_INTEGER, 'Netatmo.Noise', $vpos++, true);
+                $this->CommonMaintainVariable('Pressure', $this->Translate('Air pressure'), VARIABLETYPE_FLOAT, 'Netatmo.Pressure', $vpos++, true);
+                $this->CommonMaintainVariable('AbsolutePressure', $this->Translate('absolute pressure'), VARIABLETYPE_FLOAT, 'Netatmo.Pressure', $vpos++, $with_absolute_pressure);
+                $this->CommonMaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMaxTimestamp', $this->Translate('Time of today\'s temperature-maximum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMinTimestamp', $this->Translate('Time of today\'s temperature-minimum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
-                $this->MaintainVariable('PressureTrend', $this->Translate('Trend of air pressure'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
+                $this->CommonMaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
+                $this->CommonMaintainVariable('PressureTrend', $this->Translate('Trend of air pressure'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
                 $this->MaintainVariable('LastMeasure', $this->Translate('last measurement'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_measure);
                 break;
             case 'NAModule1':
                 // Außenmodul
-                $this->MaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
-                $this->MaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
-                $this->MaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
-                $this->MaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
-                $this->MaintainVariable('Windchill', $this->Translate('Windchill'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_windchill);
-                $this->MaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
-                $this->MaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
+                $this->CommonMaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
+                $this->CommonMaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
+                $this->CommonMaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
+                $this->CommonMaintainVariable('Windchill', $this->Translate('Windchill'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_windchill);
+                $this->CommonMaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
+                $this->CommonMaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMaxTimestamp', $this->Translate('Time of today\'s temperature-maximum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMinTimestamp', $this->Translate('Time of today\'s temperature-minimum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
+                $this->CommonMaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
                 $this->MaintainVariable('LastMeasure', $this->Translate('last measurement'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_measure);
-                $this->MaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
-                $this->MaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
+                $this->CommonMaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
+                $this->CommonMaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
                 break;
             case 'NAModule2':
                 // Windmesser
-                $this->MaintainVariable('WindSpeed', $this->Translate('Windspeed'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, true);
-                $this->MaintainVariable('WindStrength', $this->Translate('Windstrength'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_windstrength);
-                $this->MaintainVariable('WindAngle', $this->Translate('Winddirection'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_windangle);
-                $this->MaintainVariable('WindDirection', $this->Translate('Winddirection'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_winddirection);
-                $this->MaintainVariable('GustSpeed', $this->Translate('Speed of gusts of last 5m'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, true);
-                $this->MaintainVariable('GustStrength', $this->Translate('Strength of gusts of last 5m'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_windstrength);
-                $this->MaintainVariable('GustAngle', $this->Translate('Direction of gusts of last 5m'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_windangle);
-                $this->MaintainVariable('GustDirection', $this->Translate('Direction of gusts of last 5m'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_winddirection);
-                $this->MaintainVariable('GustMaxSpeed', $this->Translate('Speed of today\'s strongest gust'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, $with_minmax);
-                $this->MaintainVariable('GustMaxStrength', $this->Translate('Strength of today\'s strongest gust'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_minmax && $with_windstrength);
-                $this->MaintainVariable('GustMaxAngle', $this->Translate('Direction of today\'s strongest gust'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_minmax && $with_windangle);
-                $this->MaintainVariable('GustMaxDirection', $this->Translate('Direction of today\'s strongest gust'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_minmax && $with_winddirection);
+                $this->CommonMaintainVariable('WindSpeed', $this->Translate('Windspeed'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, true);
+                $this->CommonMaintainVariable('WindStrength', $this->Translate('Windstrength'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_windstrength);
+                $this->CommonMaintainVariable('WindAngle', $this->Translate('Winddirection'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_windangle);
+                $this->CommonMaintainVariable('WindDirection', $this->Translate('Winddirection'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_winddirection);
+                $this->CommonMaintainVariable('GustSpeed', $this->Translate('Speed of gusts of last 5m'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, true);
+                $this->CommonMaintainVariable('GustStrength', $this->Translate('Strength of gusts of last 5m'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_windstrength);
+                $this->CommonMaintainVariable('GustAngle', $this->Translate('Direction of gusts of last 5m'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_windangle);
+                $this->CommonMaintainVariable('GustDirection', $this->Translate('Direction of gusts of last 5m'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_winddirection);
+                $this->CommonMaintainVariable('GustMaxSpeed', $this->Translate('Speed of today\'s strongest gust'), VARIABLETYPE_FLOAT, 'Netatmo.WindSpeed', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('GustMaxStrength', $this->Translate('Strength of today\'s strongest gust'), VARIABLETYPE_INTEGER, 'Netatmo.WindStrength', $vpos++, $with_minmax && $with_windstrength);
+                $this->CommonMaintainVariable('GustMaxAngle', $this->Translate('Direction of today\'s strongest gust'), VARIABLETYPE_INTEGER, 'Netatmo.WindAngle', $vpos++, $with_minmax && $with_windangle);
+                $this->CommonMaintainVariable('GustMaxDirection', $this->Translate('Direction of today\'s strongest gust'), VARIABLETYPE_STRING, 'Netatmo.WindDirection', $vpos++, $with_minmax && $with_winddirection);
                 $this->MaintainVariable('GustMaxTimestamp', $this->Translate('Time of today\'s strongest gust'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
                 $this->MaintainVariable('LastMeasure', $this->Translate('last measurement'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_measure);
-                $this->MaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
-                $this->MaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
+                $this->CommonMaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
+                $this->CommonMaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
                 break;
             case 'NAModule3':
                 // Regenmesser
-                $this->MaintainVariable('Rain', $this->Translate('Rainfall'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
-                $this->MaintainVariable('Rain_1h', $this->Translate('Rainfall of last hour'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
-                $this->MaintainVariable('Rain_24h', $this->Translate('Rainfall of today'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
+                $this->CommonMaintainVariable('Rain', $this->Translate('Rainfall'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
+                $this->CommonMaintainVariable('Rain_1h', $this->Translate('Rainfall of last hour'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
+                $this->CommonMaintainVariable('Rain_24h', $this->Translate('Rainfall of today'), VARIABLETYPE_FLOAT, 'Netatmo.Rainfall', $vpos++, true);
                 $this->MaintainVariable('LastMeasure', $this->Translate('last measurement'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_measure);
-                $this->MaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
-                $this->MaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
+                $this->CommonMaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
+                $this->CommonMaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
                 break;
             case 'NAModule4':
                 // Innenmodul
-                $this->MaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
-                $this->MaintainVariable('CO2', $this->Translate('CO2'), VARIABLETYPE_INTEGER, 'Netatmo.CO2', $vpos++, true);
-                $this->MaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
-                $this->MaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
-                $this->MaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
-                $this->MaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
-                $this->MaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, true);
+                $this->CommonMaintainVariable('CO2', $this->Translate('CO2'), VARIABLETYPE_INTEGER, 'Netatmo.CO2', $vpos++, true);
+                $this->CommonMaintainVariable('Humidity', $this->Translate('Humidity'), VARIABLETYPE_FLOAT, 'Netatmo.Humidity', $vpos++, true);
+                $this->CommonMaintainVariable('AbsoluteHumidity', $this->Translate('absolute humidity'), VARIABLETYPE_FLOAT, 'Netatmo.absHumidity', $vpos++, $with_absolute_humidity);
+                $this->CommonMaintainVariable('Dewpoint', $this->Translate('Dewpoint'), VARIABLETYPE_FLOAT, 'Netatmo.Dewpoint', $vpos++, $with_dewpoint);
+                $this->CommonMaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Netatmo.Heatindex', $vpos++, $with_heatindex);
+                $this->CommonMaintainVariable('TemperatureMax', $this->Translate('Today\'s temperature-maximum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMaxTimestamp', $this->Translate('Time of today\'s temperature-maximum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
+                $this->CommonMaintainVariable('TemperatureMin', $this->Translate('Today\'s temperature-minimum'), VARIABLETYPE_FLOAT, 'Netatmo.Temperatur', $vpos++, $with_minmax);
                 $this->MaintainVariable('TemperatureMinTimestamp', $this->Translate('Time of today\'s temperature-minimum'), VARIABLETYPE_INTEGER, '~UnixTimestampTime', $vpos++, $with_minmax);
-                $this->MaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
+                $this->CommonMaintainVariable('TemperatureTrend', $this->Translate('Trend of temperature'), VARIABLETYPE_INTEGER, 'Netatmo.Trend', $vpos++, $with_trend);
                 $this->MaintainVariable('LastMeasure', $this->Translate('last measurement'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_last_measure);
-                $this->MaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
-                $this->MaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
+                $this->CommonMaintainVariable('RfSignal', $this->Translate('Signal-strength'), VARIABLETYPE_INTEGER, 'Netatmo.RfSignal', $vpos++, $with_signal);
+                $this->CommonMaintainVariable('Battery', $this->Translate('Battery-Status'), VARIABLETYPE_INTEGER, 'Netatmo.Battery', $vpos++, $with_battery);
                 break;
             default:
                 $this->SendDebug(__FUNCTION__, 'unknown module_type "' . $module_type . '"', 0);
@@ -970,6 +972,8 @@ class NetatmoWeatherDevice extends IPSModule
                 ];
                 break;
         }
+
+        $formElements[] = $this->GetPresentationFormItem();
 
         return $formElements;
     }

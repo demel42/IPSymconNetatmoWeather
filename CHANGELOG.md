@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 1.55 @ 14.12.2026 15:58
+  - Neu (NetatmoWeatherDevice): Darstellungen statt Variablenprofilen (ab Symcon 9.0), wählbar per Instanz-Eigenschaft; Voreinstellung bei neuen Instanzen Darstellungen, bestehende Instanzen behalten die Variablenprofile; betrifft alle Variablen mit eigenen Variablenprofilen
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen: `CommonMaintainVariable()`, `VarProfile2Presentation()`, `IsNewInstance()` u. a.
+
 - 1.54.2 @ 07.12.2026 13:14
   - Fix: nach einem Neustart konnte die Anmeldung bei Netatmo parallel erneuert werden (Datenabruf und Webhook-Registrierung gleichzeitig); dadurch wurde der zuerst geholte Access-Token ungültig und Abruf bzw. Webhook-Registrierung schlugen mit „http-code 403 (forbidden)“ fehl
   - interne Änderungen

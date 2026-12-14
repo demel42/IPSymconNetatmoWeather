@@ -321,6 +321,8 @@ Weiterhin stehen je nach Typ des Moduls zur Verfügung
 |                           |         |              | |
 | Wunderground-Zugangsdaten | string  |              | Station-ID und -Key von https://www.wunderground.com/personal-weather-station/mypws |
 |                           |         |              | |
+| use_presentation          | boolean | (s. Text)    | Darstellungen statt Variablenprofilen verwenden (ab Symcon 9.0) _[4]_ |
+|                           |         |              | |
 | Module                    |         |              | **nur im übergeordneten Modul** |
 | Kategorie                 | integer | 0            | Kategorie im Objektbaum, unter dem die Instanzen angelegt werden _[2]_ |
 | Module                    | list    |              | Liste der verfügbaren Module zu dieser Station |
@@ -349,6 +351,8 @@ ist die Zeit überschritten, wird die Variable _Status_ des Basismoduls auf Fehl
 Anmerkung: die Variable _Status_ wird auch auf Fehler gesetzt wenn das IO-Modul einen Fehler feststellt.
 
 _[3]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
+
+_[4]_: ab Symcon 9.0 erhalten die Variablen mit eigenen Variablenprofilen (`Netatmo.*`) eine Darstellung (_Wertanzeige_ mit Suffix, Nachkommastellen und Symbol; Schwellwerte bzw. Texte mit Hintergrundfarben wie im Profil); Standardprofile (`~UnixTimestamp`, `~UnixTimestampTime`, `~Alert.Reversed`, `~HTMLBox`) bleiben. Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
 
 ### Statusvariablen
 
