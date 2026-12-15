@@ -31,8 +31,6 @@ class NetatmoWeatherConfig extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->InstallVarProfiles(false);
-
         $this->ConnectParent('{26A55798-5CBC-88F6-5C7B-370B043B24F9}');
     }
 

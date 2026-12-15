@@ -1,5 +1,12 @@
 # Versions-Historie
 
+- 1.55.2 @ 15.12.2026 14:34
+  - Änderung: bei gewählten Darstellungen werden keine Variablenprofile mehr angelegt (auch nicht von IO/Konfigurator); vorhandene Profile bleiben erhalten
+  - Neu: bei Darstellungen im Experten-Bereich „Nicht mehr benutzte Variablenprofile löschen“ (mit Rückfrage) statt „Variablenprofile erneut einrichten“
+  - update submodule CommonStubs
+    - Schaltfläche „Variablenprofile erneut einrichten“ bzw. „nicht mehr benutzte löschen“ (`DeleteVarProfiles()`)
+    - fehlendes Profil beim Rückfall auf Variablenprofile nachlegen
+
 - 1.55.1 @ 15.12.2026 13:08
   - Neu (NetatmoWeatherDevice): bei gewählten Darstellungen erhalten auch die Variablen mit Standardprofilen eine Darstellung (Zeitpunkte, Status, Statusübersicht)
   - update submodule CommonStubs

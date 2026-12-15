@@ -75,8 +75,6 @@ class NetatmoWeatherDevice extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->InstallVarProfiles(false);
-
         $this->ConnectParent('{26A55798-5CBC-88F6-5C7B-370B043B24F9}');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
@@ -193,6 +191,11 @@ class NetatmoWeatherDevice extends IPSModule
     public function ApplyChanges()
     {
         parent::ApplyChanges();
+
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
 
         $propertyNames = ['statusbox_script', 'webhook_script'];
         if (IPS_GetKernelVersion() < 7.0) {
