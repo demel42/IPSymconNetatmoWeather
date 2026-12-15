@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.55.1 @ 15.12.2026 13:08
+  - Neu (NetatmoWeatherDevice): bei gewählten Darstellungen erhalten auch die Variablen mit Standardprofilen eine Darstellung (Zeitpunkte, Status, Statusübersicht)
+  - update submodule CommonStubs
+    - Zuordnung der Standardprofile zu Darstellungen (`StandardProfile2Presentation()`)
+    - `ApiCallCollect()`: wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.55 @ 14.12.2026 15:58
   - Neu (NetatmoWeatherDevice): Darstellungen statt Variablenprofilen (ab Symcon 9.0), wählbar per Instanz-Eigenschaft; Voreinstellung bei neuen Instanzen Darstellungen, bestehende Instanzen behalten die Variablenprofile; betrifft alle Variablen mit eigenen Variablenprofilen
   - update submodule CommonStubs

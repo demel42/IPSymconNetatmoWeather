@@ -352,7 +352,7 @@ Anmerkung: die Variable _Status_ wird auch auf Fehler gesetzt wenn das IO-Modul 
 
 _[3]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
 
-_[4]_: ab Symcon 9.0 erhalten die Variablen mit eigenen Variablenprofilen (`Netatmo.*`) eine Darstellung (_Wertanzeige_ mit Suffix, Nachkommastellen und Symbol; Schwellwerte bzw. Texte mit Hintergrundfarben wie im Profil); Standardprofile (`~UnixTimestamp`, `~UnixTimestampTime`, `~Alert.Reversed`, `~HTMLBox`) bleiben. Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
+_[4]_: ab Symcon 9.0 erhalten die Variablen mit eigenen Variablenprofilen (`Netatmo.*`) eine Darstellung (_Wertanzeige_ mit Suffix, Nachkommastellen und Symbol; Schwellwerte bzw. Texte mit Hintergrundfarben wie im Profil), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp`/`~UnixTimestampTime` als _Datum/Uhrzeit_, `~Alert.Reversed` als _Wertanzeige_, `~HTMLBox` als _Webinhalt_). Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
 
 ### Statusvariablen
 
