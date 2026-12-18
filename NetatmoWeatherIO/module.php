@@ -795,11 +795,7 @@ class NetatmoWeatherIO extends IPSModule
             'caption' => 'Communication'
         ];
 
-        $formElements[] = [
-            'type'    => 'CheckBox',
-            'name'    => 'collectApiCallStats',
-            'caption' => 'Collect data of API calls'
-        ];
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
 
         return $formElements;
     }
@@ -811,7 +807,7 @@ class NetatmoWeatherIO extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -894,10 +890,7 @@ class NetatmoWeatherIO extends IPSModule
             }
         }
 
-        $collectApiCallStats = $this->ReadPropertyBoolean('collectApiCallStats');
-        if ($collectApiCallStats) {
-            $items[] = $this->GetApiCallStatsFormItem();
-        }
+        $items[] = $this->GetInformationFormItem();
 
         $formActions[] = [
             'type'      => 'ExpansionPanel',
@@ -906,7 +899,6 @@ class NetatmoWeatherIO extends IPSModule
             'items'     => $items,
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
         $formActions[] = $this->GetModuleActivityFormAction();
 

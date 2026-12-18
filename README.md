@@ -1,6 +1,6 @@
 # IPSymconNetatmoWeather
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.2+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -43,7 +43,7 @@ Hinweis: Wunderground gibt an, das Daten von Netatmo automatisch übernommen wer
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 6.2<br>
+ - IP-Symcon ab Version 8.0<br>
    Version 4.4 mit Branch _ips_4.4_ (nur noch Fehlerkorrekturen)
  - eine Netatmo Wetterstation
  - den "normalen" Benutzer-Account, der bei der Anmeldung der Geräte bei Netatmo erzeugt wird (https://my.netatmo.com)
@@ -244,6 +244,8 @@ Die gelieferte Struktur ist _station_; kein Array, weil es immer nur um eine bes
 | Timeout eines Abrufs           | integer | 15           | - Timeout eines HTTP-Aufrufs in Sekunden |
 | Anzahl der Versuche            | integer | 3            | - Anzahl der Versuche nach Kommunikationsfehler |
 | Verzögerung zwischen Versuchen | float   | 1            | - Verzögerung zwischen den Versuchen in Sekunden |
+|                                |         |              | |
+| API-Aufrufe sammeln            | boolean | true         | Daten zu den API-Aufrufen in einem Medienobjekt sammeln _[4]_ |
 
 _[1]_: Hinweis zum Intervall: die Daten werden nur ca. alle 10m von der Wetterstation an Netatmo übertragen, ein minütliches Intervall ist zulässig, macht aber nur begrenzt Sinn.
 Bei einer Angabe von 5m sind die Werte nicht älter als 15m.
@@ -255,6 +257,8 @@ _[3]_: Netatmo meldet neue Messwerte der Station (ca. alle 10m) über die Webhoo
 Hinweis: die Feldnamen von Wind- und Regenmesser in den Webhook-Nachrichten sind noch nicht bekannt, diese Module werden derzeit nur über die regelmäßige Abfrage aktualisiert.<br>
 Hinweis: ein Löschen bei Netatmo entfernt alle Webhooks der jeweiligen Netatmo-App; für dieses Modul sollte daher eine eigene App (Client-ID) verwendet werden.
 
+_[4]_: Panel _Protokollierung und Debug_: hier stehen auch die Schaltflächen zum Anzeigen bzw. Löschen der API-Aufruf-Statistik (sofern aktiviert) sowie zum befristeten unmaskierten Anzeigen von Geheimnissen im Debug (Fehlersuche). Client-Secret, Token und Codes erscheinen im Debug normalerweise maskiert (`***`).
+
 #### Schaltflächen
 
 | Bezeichnung              | Beschreibung |
@@ -264,6 +268,7 @@ Hinweis: ein Löschen bei Netatmo entfernt alle Webhooks der jeweiligen Netatmo-
 | Webhook registrieren     | Expertenbereich: registriert den Webhook bei Netatmo |
 | Webhook löschen          | Expertenbereich: löscht die Webhooks der Netatmo-App |
 | Registrierte Webhooks anzeigen | Expertenbereich: zeigt die bei Netatmo registrierten Webhooks und die zuletzt empfangenen Daten |
+| Modul-Informationen, Ressourcenverbrauch | Expertenbereich: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
 
 ### NetatmoWeatherConfig
 
@@ -275,6 +280,12 @@ Hinweis: ein Löschen bei Netatmo entfernt alle Webhooks der jeweiligen Netatmo-
 | Stationen                 | list    |              | Liste der verfügbaren Stationen |
 
 _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
+
+#### Schaltflächen
+
+| Bezeichnung      | Beschreibung |
+| :--------------- | :----------- |
+| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ### NetatmoWeatherDevice
 
@@ -353,6 +364,8 @@ Anmerkung: die Variable _Status_ wird auch auf Fehler gesetzt wenn das IO-Modul 
 _[3]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
 
 _[4]_: ab Symcon 9.0 erhalten die Variablen mit eigenen Variablenprofilen (`Netatmo.*`) eine Darstellung (_Wertanzeige_ mit Suffix, Nachkommastellen und Symbol; Schwellwerte bzw. Texte mit Hintergrundfarben wie im Profil), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp`/`~UnixTimestampTime` als _Datum/Uhrzeit_, `~Alert.Reversed` als _Wertanzeige_, `~HTMLBox` als _Webinhalt_). Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft). Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
+
+Im Panel _Protokollierung und Debug_ lässt sich das Wunderground-Passwort, das im Debug normalerweise maskiert erscheint, für eine einstellbare Zeit im Klartext anzeigen. Der Experten-Bereich enthält außerdem Modul-Informationen und Ressourcenverbrauch.
 
 ### Statusvariablen
 

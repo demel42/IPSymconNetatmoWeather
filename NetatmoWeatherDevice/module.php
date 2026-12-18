@@ -88,6 +88,18 @@ class NetatmoWeatherDevice extends IPSModule
         parent::Destroy();
     }
 
+    public function Migrate($JSONData)
+    {
+        parent::Migrate($JSONData);
+
+        $data = $this->MigrateDecode($JSONData);
+        if ($data == false) {
+            return '';
+        }
+        $changed = $this->MigratePresentationProperty($data);
+        return $changed ? $this->MigrateEncode($data) : '';
+    }
+
     public function MessageSink($tstamp, $senderID, $message, $data)
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
@@ -165,7 +177,9 @@ class NetatmoWeatherDevice extends IPSModule
             if (IPS_VariableProfileExists('Netatmo.absHumidity')) {
                 IPS_DeleteVariableProfile('Netatmo.absHumidity');
             }
-            $this->InstallVarProfiles(false);
+            if ($this->UsePresentation() == false) {
+                $this->InstallVarProfiles(false);
+            }
         }
 
         if ($this->version2num($oldInfo) < $this->version2num('1.39')) {
@@ -182,7 +196,9 @@ class NetatmoWeatherDevice extends IPSModule
                     IPS_DeleteVariableProfile($vp);
                 }
             }
-            $this->InstallVarProfiles(false);
+            if ($this->UsePresentation() == false) {
+                $this->InstallVarProfiles(false);
+            }
         }
 
         return '';
@@ -978,6 +994,8 @@ class NetatmoWeatherDevice extends IPSModule
 
         $formElements[] = $this->GetPresentationFormItem();
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -988,7 +1006,7 @@ class NetatmoWeatherDevice extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -1000,10 +1018,10 @@ class NetatmoWeatherDevice extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

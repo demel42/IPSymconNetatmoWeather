@@ -1,5 +1,16 @@
 # Versions-Historie
 
+- 1.56 @ 18.12.2026 11:16
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (API-Aufrufe sammeln, Geheimnisse im Debug anzeigen), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Mindestversion Symcon 8.0
+  - Änderung: bei Darstellungen werden auch beim Abschließen eines Modul-Updates keine Variablenprofile angelegt
+  - Fix: Texte von WLAN-/Funksignal und Batterie fehlten bei Darstellungen (ohne Variablenprofil)
+  - update submodule CommonStubs
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift, Wertanzeige mit Abstufung der Einheit, Dauer, Datenrate
+    - AdjustAction() stellt die Darstellung passend zur Aktion um
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+
 - 1.55.2 @ 15.12.2026 14:34
   - Änderung: bei gewählten Darstellungen werden keine Variablenprofile mehr angelegt (auch nicht von IO/Konfigurator); vorhandene Profile bleiben erhalten
   - Neu: bei Darstellungen im Experten-Bereich „Nicht mehr benutzte Variablenprofile löschen“ (mit Rückfrage) statt „Variablenprofile erneut einrichten“

@@ -4,9 +4,9 @@
 	"name": "NetatmoWeather",
 	"url": "https://github.com/demel42/IPSymconNetatmoWeather",
 	"compatibility": {
-		"version": "6.2"
+		"version": "8.0"
 	},
-	"version": "1.55.2",
-	"build": 335,
-	"date": 1797341678
+	"version": "1.56",
+	"build": 336,
+	"date": 1797589000
 }
