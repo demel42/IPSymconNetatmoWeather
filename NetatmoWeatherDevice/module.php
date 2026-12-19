@@ -1822,7 +1822,7 @@ class NetatmoWeatherDevice extends IPSModuleStrict
                     $this->SetValue('Wunderground', false);
                 }
             }
-            return -1;
+            return '';
         }
 
         $now = time();

@@ -1,6 +1,6 @@
 # Versions-Historie
 
-- 2.0 @ 19.12.2026 13:21
+- 2.0 @ 19.12.2026 13:41
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
     - WebHook und OAuth werden direkt bei Symcon registriert; die bisherigen Einträge in der WebHook- bzw. OAuth-Control werden automatisch entfernt

@@ -59,7 +59,7 @@ class NetatmoWeatherIO extends IPSModuleStrict
 
         $this->RegisterPropertyString('hook', '/hook/' . __CLASS__);
 
-        $this->RegisterPropertyInteger('UpdateDataInterval', '5');
+        $this->RegisterPropertyInteger('UpdateDataInterval', 5);
 
         $this->RegisterPropertyBoolean('register_webhook', false);
         $this->RegisterPropertyString('webhook_baseurl', '');
