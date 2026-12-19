@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NetatmoWeatherConfig extends IPSModule
+class NetatmoWeatherConfig extends IPSModuleStrict
 {
     use NetatmoWeather\StubsCommonLib;
     use NetatmoWeatherLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class NetatmoWeatherConfig extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -30,11 +30,9 @@ class NetatmoWeatherConfig extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->ConnectParent('{26A55798-5CBC-88F6-5C7B-370B043B24F9}');
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -76,7 +74,7 @@ class NetatmoWeatherConfig extends IPSModule
         $catID = $this->ReadPropertyInteger('ImportCategoryID');
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->SendDataToParent((string) json_encode($SendData));
         $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 
@@ -261,7 +259,7 @@ class NetatmoWeatherConfig extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;

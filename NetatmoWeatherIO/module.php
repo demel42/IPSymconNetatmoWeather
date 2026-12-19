@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NetatmoWeatherIO extends IPSModule
+class NetatmoWeatherIO extends IPSModuleStrict
 {
     use NetatmoWeather\StubsCommonLib;
     use NetatmoWeatherLocalLib;
@@ -20,7 +20,7 @@ class NetatmoWeatherIO extends IPSModule
 
     private $SemaphoreID;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -44,7 +44,7 @@ class NetatmoWeatherIO extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -84,11 +84,11 @@ class NetatmoWeatherIO extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELSHUTDOWN);
     }
 
-    public function Destroy()
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
-            $this->CleanupHook();
-            $this->CleanupOAuth();
+            $this->CommonCleanupHook();
+            $this->CommonCleanupOAuth();
         }
         parent::Destroy();
     }
@@ -157,18 +157,18 @@ class NetatmoWeatherIO extends IPSModule
         return $r;
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
             $oauth_type = $this->ReadPropertyInteger('OAuth_Type');
             if ($oauth_type == self::$CONNECTION_OAUTH) {
-                $this->RegisterOAuth($this->oauthIdentifer);
+                $this->CommonRegisterOAuth($this->oauthIdentifer);
             }
             $hook = $this->ReadPropertyString('hook');
             if ($hook != '') {
-                $this->RegisterHook($hook);
+                $this->CommonRegisterHook($hook);
             }
             $module_disable = $this->ReadPropertyBoolean('module_disable');
             if ($module_disable == false && $this->CheckStatus() != self::$STATUS_INVALID) {
@@ -185,7 +185,7 @@ class NetatmoWeatherIO extends IPSModule
         }
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -240,11 +240,11 @@ class NetatmoWeatherIO extends IPSModule
 
         if (IPS_GetKernelRunlevel() == KR_READY) {
             if ($oauth_type == self::$CONNECTION_OAUTH) {
-                $this->RegisterOAuth($this->oauthIdentifer);
+                $this->CommonRegisterOAuth($this->oauthIdentifer);
             }
             $hook = $this->ReadPropertyString('hook');
             if ($hook != '') {
-                $this->RegisterHook($hook);
+                $this->CommonRegisterHook($hook);
             }
             $register_webhook = $this->ReadPropertyBoolean('register_webhook');
             if ($register_webhook) {
@@ -256,7 +256,7 @@ class NetatmoWeatherIO extends IPSModule
         }
     }
 
-    protected function ProcessHookData()
+    protected function ProcessHookData(): void
     {
         $this->SendDebug(__FUNCTION__, '_SERVER=' . $this->MaskDebug($_SERVER), 0);
         $this->SendDebug(__FUNCTION__, '_GET=' . $this->MaskDebug($_GET), 0);
@@ -334,8 +334,9 @@ class NetatmoWeatherIO extends IPSModule
         return $header;
     }
 
-    public function Login()
+    public function Login(): string
     {
+        $url = '';
         $oauth_type = $this->ReadPropertyInteger('OAuth_Type');
         if ($oauth_type == self::$CONNECTION_OAUTH) {
             $params = [
@@ -553,7 +554,7 @@ class NetatmoWeatherIO extends IPSModule
         return $access_token;
     }
 
-    protected function ProcessOAuthData()
+    protected function ProcessOAuthData(): void
     {
         if (isset($_GET['code']) == false) {
             $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . $this->MaskDebug($_GET), 0);
@@ -938,7 +939,7 @@ class NetatmoWeatherIO extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -968,14 +969,14 @@ class NetatmoWeatherIO extends IPSModule
     protected function SendData($data)
     {
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($data, true), 0);
-        $this->SendDataToChildren(json_encode(['DataID' => '{2D42552F-2545-9145-D3C8-A299E3FDC6EA}', 'Buffer' => $data]));
+        $this->SendDataToChildren((string) json_encode(['DataID' => '{2D42552F-2545-9145-D3C8-A299E3FDC6EA}', 'Buffer' => $data]));
     }
 
-    public function ForwardData($data)
+    public function ForwardData(string $data): string
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
         $jdata = @json_decode((string) $data, true);

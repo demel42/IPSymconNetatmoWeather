@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NetatmoWeatherDevice extends IPSModule
+class NetatmoWeatherDevice extends IPSModuleStrict
 {
     use NetatmoWeather\StubsCommonLib;
     use NetatmoWeatherLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class NetatmoWeatherDevice extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -75,20 +75,18 @@ class NetatmoWeatherDevice extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->ConnectParent('{26A55798-5CBC-88F6-5C7B-370B043B24F9}');
-
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Destroy()
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
-            $this->CleanupHook();
+            $this->CommonCleanupHook();
         }
         parent::Destroy();
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -100,7 +98,7 @@ class NetatmoWeatherDevice extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -109,7 +107,7 @@ class NetatmoWeatherDevice extends IPSModule
             if ($module_type == 'Station') {
                 $hook = $this->ReadPropertyString('hook');
                 if ($hook != '') {
-                    $this->RegisterHook($hook);
+                    $this->CommonRegisterHook($hook);
                 }
             }
         }
@@ -204,7 +202,7 @@ class NetatmoWeatherDevice extends IPSModule
         return '';
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -387,7 +385,7 @@ class NetatmoWeatherDevice extends IPSModule
             if ($module_type == 'Station') {
                 $hook = $this->ReadPropertyString('hook');
                 if ($hook != '') {
-                    $this->RegisterHook($hook);
+                    $this->CommonRegisterHook($hook);
                 }
             }
         }
@@ -417,7 +415,7 @@ class NetatmoWeatherDevice extends IPSModule
         }
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->SendDataToParent((string) json_encode($SendData));
         $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 
@@ -1027,7 +1025,7 @@ class NetatmoWeatherDevice extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -1769,11 +1767,11 @@ class NetatmoWeatherDevice extends IPSModule
         return $statuscode;
     }
 
-    public function ReceiveData($data)
+    public function ReceiveData(string $data): string
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
         $jdata = @json_decode((string) $data, true);
@@ -1855,6 +1853,8 @@ class NetatmoWeatherDevice extends IPSModule
         if ($module_type == 'Station') {
             $this->update_Wunderground($netatmo, $device);
         }
+
+        return '';
     }
 
     private function Build_StatusBox($station_data)
@@ -2096,7 +2096,7 @@ class NetatmoWeatherDevice extends IPSModule
         echo $html;
     }
 
-    public function GetRawData()
+    public function GetRawData(): string
     {
         $img_path = $this->ReadPropertyString('hook') . '/imgs/';
 
@@ -2128,11 +2128,11 @@ class NetatmoWeatherDevice extends IPSModule
             }
             $s = json_encode($station_data);
         }
-        return $s;
+        return (string) $s;
     }
 
     // Inspired from module SymconTest/HookServe
-    protected function ProcessHookData()
+    protected function ProcessHookData(): void
     {
         $this->SendDebug(__FUNCTION__, '_SERVER=' . print_r($_SERVER, true), 0);
 
@@ -2422,7 +2422,7 @@ class NetatmoWeatherDevice extends IPSModule
     }
     // Taupunkt berechnen
     //   Quelle: https://www.wetterochs.de/wetter/feuchte.html
-    public function CalcDewpoint(float $temp, float $humidity)
+    public function CalcDewpoint(float $temp, float $humidity): float
     {
         if ($temp > 0) {
             $k2 = 17.62;
@@ -2439,7 +2439,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // relative Luffeuchtigkeit in absolute Feuchte umrechnen
     //   Quelle: https://www.wetterochs.de/wetter/feuchte.html
-    public function CalcAbsoluteHumidity(float $temp, float $humidity)
+    public function CalcAbsoluteHumidity(float $temp, float $humidity): float
     {
         if ($temp >= 0) {
             $a = 7.5;
@@ -2475,7 +2475,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // gemessenen Luftdruck in absoluen Luftdruck (Meereshöhe) umrechnen
     //   Quelle: https://rechneronline.de/barometer/hoehe.php
-    public function CalcAbsolutePressure(float $pressure, float $temp, ?int $altitude = null)
+    public function CalcAbsolutePressure(float $pressure, float $temp, ?int $altitude = null): float
     {
         if ($altitude === null) {
             $instIDs = (array) IPS_GetInstanceListByModuleID('{1023DB4A-D491-A0D5-17CD-380D3578D0FA}');
@@ -2513,7 +2513,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // Windrichtung in Grad als Bezeichnung ausgeben
     //   Quelle: https://www.windfinder.com/wind/windspeed.htm
-    public function ConvertWindDirection2Text(int $dir)
+    public function ConvertWindDirection2Text(int $dir): string
     {
         $dir2txt = [
             'N',
@@ -2545,7 +2545,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // Windgeschwindigkeit in Beaufort umrechnen
     //   Quelle: https://de.wikipedia.org/wiki/Beaufortskala
-    public function ConvertWindSpeed2Strength(int $speed)
+    public function ConvertWindSpeed2Strength(int $speed): int
     {
         $kn2bft = [1, 4, 7, 11, 16, 22, 28, 34, 41, 48, 56, 64];
 
@@ -2560,7 +2560,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // Windstärke als Text ausgeben
     //  Quelle: https://de.wikipedia.org/wiki/Beaufortskala
-    public function ConvertWindStrength2Text(int $bft)
+    public function ConvertWindStrength2Text(int $bft): string
     {
         $bft2txt = [
             'Calm',
@@ -2588,7 +2588,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // Temperautur in Windchill umrechnen
     //   Quelle: https://de.wikipedia.org/wiki/Windchill
-    public function CalcWindchill(float $temp, int $speed)
+    public function CalcWindchill(float $temp, int $speed): float
     {
         if ($speed >= 5.0) {
             $wct = 13.12 + (0.6215 * $temp) - (11.37 * pow($speed, 0.16)) + (0.3965 * $temp * pow($speed, 0.16));
@@ -2601,7 +2601,7 @@ class NetatmoWeatherDevice extends IPSModule
 
     // Temperatur als Heatindex umrechnen
     //   Quelle: https://de.wikipedia.org/wiki/Hitzeindex
-    public function CalcHeatindex(float $temp, float $hum)
+    public function CalcHeatindex(float $temp, float $hum): float
     {
         if ($temp < 27 || $hum < 40) {
             return $temp;

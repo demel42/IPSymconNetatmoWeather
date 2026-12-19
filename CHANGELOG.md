@@ -1,5 +1,15 @@
 # Versions-Historie
 
+- 2.0 @ 19.12.2026 13:21
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+    - WebHook und OAuth werden direkt bei Symcon registriert; die bisherigen Einträge in der WebHook- bzw. OAuth-Control werden automatisch entfernt
+    - die übergeordnete Instanz wird beim Anlegen über die Konsole vorgeschlagen
+  - Änderung: Mindestversion Symcon 8.2
+  - update submodule CommonStubs
+    - Darstellungen: Vorgabe für bestehende Instanzen nur noch über `Migrate()`
+    - Unterstützung von `IPSModuleStrict`
+
 - 1.56 @ 18.12.2026 11:16
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (API-Aufrufe sammeln, Geheimnisse im Debug anzeigen), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
   - Änderung: Mindestversion Symcon 8.0
