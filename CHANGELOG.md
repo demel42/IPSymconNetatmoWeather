@@ -1,10 +1,11 @@
 # Versions-Historie
 
-- 2.0.1 @ 20.12.2026 11:26
+- 2.0.1 @ 20.12.2026 13:16
   - interne Änderungen
     - Datenfluss zwischen I/O und Geräten HEX-kodiert
   - update submodule CommonStubs
     - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+    - Fix: Datenfluss mit sehr großen Datenpaketen; Abbruch beim Empfang ungültiger Daten
 
 - 2.0 @ 19.12.2026 13:41
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
