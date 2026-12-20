@@ -74,7 +74,7 @@ class NetatmoWeatherConfig extends IPSModuleStrict
         $catID = $this->ReadPropertyInteger('ImportCategoryID');
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
-        $data = $this->SendDataToParent((string) json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 

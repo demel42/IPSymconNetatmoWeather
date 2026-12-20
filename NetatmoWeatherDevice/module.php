@@ -415,7 +415,7 @@ class NetatmoWeatherDevice extends IPSModuleStrict
         }
 
         $SendData = ['DataID' => '{DC5A0AD3-88A5-CAED-3CA9-44C20CC20610}', 'Function' => 'LastData'];
-        $data = $this->SendDataToParent((string) json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $jdata = @json_decode((string) $data, true);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
 
@@ -1774,7 +1774,7 @@ class NetatmoWeatherDevice extends IPSModuleStrict
             return '';
         }
 
-        $jdata = @json_decode((string) $data, true);
+        $jdata = $this->DataFlowDecode($data);
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
         $buf = is_array($jdata) ? (string) ($jdata['Buffer'] ?? '') : '';
 

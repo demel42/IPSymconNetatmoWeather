@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 2.0.1 @ 20.12.2026 11:26
+  - interne Änderungen
+    - Datenfluss zwischen I/O und Geräten HEX-kodiert
+  - update submodule CommonStubs
+    - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+
 - 2.0 @ 19.12.2026 13:41
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
