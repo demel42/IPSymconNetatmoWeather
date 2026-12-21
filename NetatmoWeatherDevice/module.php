@@ -1016,7 +1016,6 @@ class NetatmoWeatherDevice extends IPSModuleStrict
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ],
         ];
 

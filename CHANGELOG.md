@@ -1,13 +1,16 @@
 # Versions-Historie
 
-- 2.1 @ 21.12.2026 10:28
+- 2.1 @ 21.12.2026 10:55
   - Änderung: Konfigurationsformular
     - Client-Secret (und ggf. Passwort) verdeckt, mit Schaltfläche _einblenden_/_ausblenden_ lesbar
     - Felder für Zugangsdaten einheitlich breit
     - ohne Symcon Connect wird statt des Refresh-Tokens nur noch angezeigt, ob einer vorhanden ist
+    - „Modul-Informationen“ und „Ressourcenverbrauch“ jetzt im Panel „Protokollierung und Debug“
   - Änderung: „IP-Symcon Connect“ heißt jetzt „Symcon Connect“
   - update submodule CommonStubs
     - Formular: verdecktes Feld mit _einblenden_/_ausblenden_
+    - Formular: Modul-Informationen und Ressourcenverbrauch im Panel „Protokollierung und Debug“
+    - Formular: Beschriftung „Geheimnisse wieder ausblenden“
 
 - 2.0.1 @ 20.12.2026 13:16
   - interne Änderungen

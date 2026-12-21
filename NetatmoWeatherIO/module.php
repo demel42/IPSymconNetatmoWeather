@@ -882,8 +882,6 @@ class NetatmoWeatherIO extends IPSModuleStrict
             }
         }
 
-        $items[] = $this->GetInformationFormItem();
-
         $formActions[] = [
             'type'      => 'ExpansionPanel',
             'caption'   => 'Expert area',

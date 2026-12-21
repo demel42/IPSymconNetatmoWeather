@@ -270,7 +270,7 @@ _[4]_: Panel _Protokollierung und Debug_: hier stehen auch die Schaltflächen zu
 | Webhook registrieren     | Expertenbereich: registriert den Webhook bei Netatmo |
 | Webhook löschen          | Expertenbereich: löscht die Webhooks der Netatmo-App |
 | Registrierte Webhooks anzeigen | Expertenbereich: zeigt die bei Netatmo registrierten Webhooks und die zuletzt empfangenen Daten |
-| Modul-Informationen, Ressourcenverbrauch | Expertenbereich: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
 
 ### NetatmoWeatherConfig
 
