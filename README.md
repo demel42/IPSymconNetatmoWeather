@@ -49,7 +49,7 @@ Hinweis: Wunderground gibt an, das Daten von Netatmo automatisch übernommen wer
    Version 4.4 mit Branch _ips_4.4_ (nur noch Fehlerkorrekturen)
  - eine Netatmo Wetterstation
  - den "normalen" Benutzer-Account, der bei der Anmeldung der Geräte bei Netatmo erzeugt wird (https://my.netatmo.com)
- - IP-Symcon Connect<br>
+ - Symcon Connect<br>
    **oder**<br>
  - einen Account sowie eine "App" bei Netatmo Connect, um die Werte abrufen zu können (https://dev.netatmo.com)<br>
    Achtung: diese App ist nur für den Zugriff auf Netatmo-Weather-Produkte gedacht; das Modul benutzt den Scope _read_station_.
@@ -92,9 +92,9 @@ Anschließend erscheint ein Eintrag für das Modul in der Liste der Instanz _Mod
 
 In IP-Symcon nun unterhalb von _I/O Instanzen_ die Funktion _Instanz hinzufügen_ (_CTRL+1_) auswählen, als Hersteller _Netatmo_ und als Gerät _NetatmoWeather I/O_ auswählen.
 
-In dem Konfigurationsformular nun den gewünschten Zugang wählen, entweder als Nutzer über IP-Symcon Connect oder als Entwickler mit eigenem Entwicklerschlüssel.
+In dem Konfigurationsformular nun den gewünschten Zugang wählen, entweder als Nutzer über Symcon Connect oder als Entwickler mit eigenem Entwicklerschlüssel.
 
-**Zugriff mit Netatmo-Benutzerdaten über IP-Symcon Connect**
+**Zugriff mit Netatmo-Benutzerdaten über Symcon Connect**
 
 Hierzu _bei Netatmo anmelden_ auswählen. Es öffnet sich ein Browserfenster mit der Anmeldeseite von Netatmo; hier bitte anmelden. Dann erscheint ein weiteres Fenster
 
@@ -232,9 +232,9 @@ Die gelieferte Struktur ist _station_; kein Array, weil es immer nur um eine bes
 
 | Eigenschaft                    | Typ     | Standardwert | Beschreibung |
 | :----------------------------- | :-----  | :----------- | :----------- |
-| Verbindungstyp                 | integer | 0            | _Netatmo über IP-Symcon Connect_ oder _Netatmo Entwickler-Schlüssel_ |
+| Verbindungstyp                 | integer | 0            | _Netatmo über Symcon Connect_ oder _Netatmo Entwickler-Schlüssel_ |
 |                                |         |              | |
-| Netatmo-Zugangsdaten           | string  |              | Benutzername und Passwort von https://my.netatmo.com sowie Client-ID und -Secret von https://dev.netatmo.com |
+| Netatmo-Zugangsdaten           | string  |              | Benutzername und Passwort von https://my.netatmo.com sowie Client-ID und -Secret von https://dev.netatmo.com; Passwort und Client-Secret werden verdeckt angezeigt und lassen sich mit _einblenden_ lesen |
 |                                |         |              | |
 | Aktualisiere Daten ...         | integer | 5            | Aktualisierungsintervall, Angabe in Minuten _[1]_ |
 |                                |         |              | |
@@ -265,7 +265,7 @@ _[4]_: Panel _Protokollierung und Debug_: hier stehen auch die Schaltflächen zu
 
 | Bezeichnung              | Beschreibung |
 | :----------------------- | :----------- |
-| bei Netatmo anmelden     | durch Anmeldung bei Netatmo via IP-Symcon Connect |
+| bei Netatmo anmelden     | durch Anmeldung bei Netatmo via Symcon Connect |
 | Aktualisiere Wetterdaten | führt eine sofortige Aktualisierung durch |
 | Webhook registrieren     | Expertenbereich: registriert den Webhook bei Netatmo |
 | Webhook löschen          | Expertenbereich: löscht die Webhooks der Netatmo-App |

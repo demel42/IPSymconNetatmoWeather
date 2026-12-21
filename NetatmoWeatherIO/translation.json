@@ -8,22 +8,22 @@
 			"Password must be specified": "Passwort muss angegeben sein",
 			"Client-ID must be specified": "Client-ID muss angegeben sein",
 			"Client-Secret must be specified": "Client-Secret  muss angegeben sein",
-			"Connection type 'via IP-Symcon Connect' is currently not operational": "Verbindungstyp 'über IP-Symcon Connect' ist derzeit nicht funktionsfähig",
+			"Connection type 'via Symcon Connect' is currently not operational": "Verbindungstyp 'über Symcon Connect' ist derzeit nicht funktionsfähig",
 
 			"__elements__": "",
 			"Disable instance": "Instanz deaktivieren",
 
 			"Connection Type": "Verbindungstyp",
 			"Please select a connection type": "Bitte einen Verbindungstyp auswählen",
-			"via IP-Symcon Connect (not operational)": "über IP-Symcon Connect (nicht funktionsfähig)",
+			"via Symcon Connect (not operational)": "über Symcon Connect (nicht funktionsfähig)",
 			"with Netatmo developer key": "mit Netatmo Entwickler-Schlüssel",
 
 			"Push \"Login at Netatmo\" in the action part of this configuration form.":
 				"\"Bei Netatmo anmelden\" in dem Aktionsbereich dieses Konfigurationsformulares drücken.",
 			"At the webpage from Netatmo log in with your Netatmo username and password.":
 				"Auf der Webseite von Netatmo mit dem Netatmo Benutzernamen und Passwort anmelden.",
-			"If the connection to IP-Symcon was successfull you get the message: \"Netatmo successfully connected!\". Close the browser window.":
-				"Wenn die Verbindung zu IP-Symcon erfolgreich war erscheint die Meldung: \"Netatmo successfully connected!\". Das Browserfenster kann nun geschlossen werden.",
+			"If the connection to Symcon was successfull you get the message: \"Netatmo successfully connected!\". Close the browser window.":
+				"Wenn die Verbindung zu Symcon erfolgreich war erscheint die Meldung: \"Netatmo successfully connected!\". Das Browserfenster kann nun geschlossen werden.",
 			"Return to this configuration form.":
 				"Danach zu diesem Konfigurationsformular zurückkehren und fortfahren.",
 
@@ -73,6 +73,8 @@
 			"Generate the refresh token at https://dev.netatmo.com/apps/ for the app you are using. The scopes must be selected according to the default":
 				"Generieren Sie den Refresh-Token auf https://dev.netatmo.com/apps/ für die verwendete App. Die Scopes müssen entsprechend der Vorgabe ausgewählt werden",
 			"Refresh token": "Refresh-Token",
+			"Refresh token: present": "Refresh-Token: vorhanden",
+			"Refresh token: not present - please set it in the expert area": "Refresh-Token: nicht vorhanden – bitte im Experten-Bereich setzen",
 			"Set": "einstellen",
 
 			"Login was successful": "Login war erfolgreich",
