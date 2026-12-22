@@ -2133,7 +2133,7 @@ class NetatmoWeatherDevice extends IPSModuleStrict
     // Inspired from module SymconTest/HookServe
     protected function ProcessHookData(): void
     {
-        $this->SendDebug(__FUNCTION__, '_SERVER=' . print_r($_SERVER, true), 0);
+        $this->SendDebug(__FUNCTION__, '_SERVER=' . $this->MaskSecrets($_SERVER), 0);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -2167,17 +2167,18 @@ class NetatmoWeatherDevice extends IPSModuleStrict
             }
             return;
         }
-        $path = realpath($root . '/' . $basename);
-        if ($path === false) {
-            http_response_code(404);
-            die('File not found!');
+        // als Datei werden nur die Symbole (imgs/) ausgeliefert
+        if (substr($basename, 0, 5) == 'imgs/') {
+            $imgs = $root . '/imgs/';
+            $path = realpath($root . '/' . $basename);
+            if ($path !== false && substr($path, 0, strlen($imgs)) == $imgs && is_file($path)) {
+                header('Content-Type: ' . $this->GetMimeType(pathinfo($path, PATHINFO_EXTENSION)));
+                readfile($path);
+                return;
+            }
         }
-        if (substr($path, 0, strlen($root)) != $root) {
-            http_response_code(403);
-            die('Security issue. Cannot leave root folder!');
-        }
-        header('Content-Type: ' . $this->GetMimeType(pathinfo($path, PATHINFO_EXTENSION)));
-        readfile($path);
+        http_response_code(404);
+        die('File not found!');
     }
 
     // Modul-Typ

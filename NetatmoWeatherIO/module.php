@@ -1480,7 +1480,6 @@ class NetatmoWeatherIO extends IPSModuleStrict
         $hash = hash_hmac('sha256', $data, $client_secret);
         if (hash_equals($hash, $x_netatmo_secret) == false) {
             $this->SendDebug(__FUNCTION__, 'signature mismatch', 0);
-            $this->LogMessage('webhook: signature mismatch', KL_WARNING);
             $this->AddModuleActivity('webhook: rejected (signature mismatch)', 0);
             http_response_code(401);
             die('bad data');
