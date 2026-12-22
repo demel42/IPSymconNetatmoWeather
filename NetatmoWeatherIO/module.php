@@ -1466,7 +1466,7 @@ class NetatmoWeatherIO extends IPSModuleStrict
     private function ProcessHook_Event()
     {
         $data = (string) file_get_contents('php://input');
-        $this->SendDebug(__FUNCTION__, 'method=' . ($_SERVER['REQUEST_METHOD'] ?? '') . ', data="' . $data . '"', 0);
+        $this->SendDebug(__FUNCTION__, 'method=' . ($_SERVER['REQUEST_METHOD'] ?? '') . ', data="' . $this->MaskSecrets($data) . '"', 0);
 
         $x_netatmo_secret = $_SERVER['HTTP_X_NETATMO_SECRET'] ?? '';
         if ($data == '' || $x_netatmo_secret == '') {
@@ -1492,7 +1492,7 @@ class NetatmoWeatherIO extends IPSModuleStrict
             http_response_code(406);
             die('malformed data');
         }
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskSecrets($jdata), 0);
 
         $this->SetBuffer('LastWebhookData', json_encode(['tstamp' => time(), 'data' => $jdata]));
 
