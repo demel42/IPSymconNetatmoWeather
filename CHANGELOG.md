@@ -1,5 +1,9 @@
 # Versions-Historie
 
+- 2.1.1 @ 22.12.2026 11:15
+  - Fix: IO – ein Aufruf der OAuth-Rückmeldung ohne oder mit ungültigem Code verwirft eine bestehende Anmeldung nicht mehr
+  - interne Änderungen: Altcode der früheren Anmeldung per Benutzername/Passwort entfernt
+
 - 2.1 @ 21.12.2026 10:55
   - Änderung: Konfigurationsformular
     - Client-Secret (und ggf. Passwort) verdeckt, mit Schaltfläche _einblenden_/_ausblenden_ lesbar

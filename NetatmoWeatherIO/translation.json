@@ -4,8 +4,6 @@
 			"Netatmo Weather I/O": "Netatmo Weather I/O",
 
 			"__function__": "CheckConfiguration",
-			"Username must be specified": "Benutzername muss angegeben sein",
-			"Password must be specified": "Passwort muss angegeben sein",
 			"Client-ID must be specified": "Client-ID muss angegeben sein",
 			"Client-Secret must be specified": "Client-Secret  muss angegeben sein",
 			"Connection type 'via Symcon Connect' is currently not operational": "Verbindungstyp 'über Symcon Connect' ist derzeit nicht funktionsfähig",
@@ -30,10 +28,6 @@
 			"Netatmo Login": "Netatmo Anmeldung",
 
 			"Netatmo Access-Details": "Netatmo Zugangsdaten",
-
-			"Netatmo-Account from https://my.netatmo.com": "Netatmo Konto-Daten von https://my.netatmo.com",
-			"Username": "Benutzername",
-			"Password": "Passwort",
 
 			"Netatmo-Connect from https://dev.netatmo.com": "Netatmo-Connect-Daten von https://dev.netatmo.com",
 			"Client ID": "Client ID",
