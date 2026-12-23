@@ -1,5 +1,8 @@
 # Versions-Historie
 
+- 2.1.3 @ 23.12.2026 14:46
+  - Fix: Größe der Daten im Netatmo-Webhook begrenzt
+
 - 2.1.2 @ 22.12.2026 11:32
   - Fix: Device – WebHook liefert nur noch die Symbole (_imgs/_) als Dateien aus
   - Fix: Device – Debug-Ausgabe des WebHook maskiert Zugangsdaten

@@ -255,7 +255,7 @@ Bei einer Angabe von 5m sind die Werte nicht älter als 15m.
 _[2]_: als Kommunikationsfehler werden die Abrufe definiert, bei der es keine qualifizierte Reaktion der Gegenseite gibt (also einen HTTP-Code).<br>
 Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout* + *Verzögerung*) * *Anzahl*) + 1 => solange ist der Thread der Instanz maximal blockiert!
 
-_[3]_: Netatmo meldet neue Messwerte der Station (ca. alle 10m) über die Webhook-API (`/webhooks/v1`) an _\<Basis-URL\>/hook/NetatmoWeatherIO/event_; die Nachrichten werden per HMAC mit dem Client-Secret geprüft und die Werte direkt übernommen. Die regelmäßige Abfrage dient dann nur noch dazu, eventuell verlorene Daten zu ergänzen (u.a. Tages-Minimum/-Maximum von Netatmo).<br>
+_[3]_: Netatmo meldet neue Messwerte der Station (ca. alle 10m) über die Webhook-API (`/webhooks/v1`) an _\<Basis-URL\>/hook/NetatmoWeatherIO/event_; die Nachrichten werden per HMAC mit dem Client-Secret geprüft und die Werte direkt übernommen. Die regelmäßige Abfrage dient dann nur noch dazu, eventuell verlorene Daten zu ergänzen (u.a. Tages-Minimum/-Maximum von Netatmo).<br> Nachrichten über 64 KB werden abgewiesen.
 Hinweis: die Feldnamen von Wind- und Regenmesser in den Webhook-Nachrichten sind noch nicht bekannt, diese Module werden derzeit nur über die regelmäßige Abfrage aktualisiert.<br>
 Hinweis: ein Löschen bei Netatmo entfernt alle Webhooks der jeweiligen Netatmo-App; für dieses Modul sollte daher eine eigene App (Client-ID) verwendet werden.
 
