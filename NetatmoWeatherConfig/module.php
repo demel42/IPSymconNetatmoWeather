@@ -201,7 +201,7 @@ class NetatmoWeatherConfig extends IPSModuleStrict
             'name'    => 'stations',
             'caption' => 'available weatherstations',
 
-            'rowCount' => count($entries),
+            'rowCount' => $this->FormRowCount($entries),
 
             'add'    => false,
             'delete' => false,
@@ -229,6 +229,8 @@ class NetatmoWeatherConfig extends IPSModuleStrict
             'values' => $entries,
         ];
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
+
         return $formElements;
     }
 
@@ -244,15 +246,6 @@ class NetatmoWeatherConfig extends IPSModuleStrict
 
             return $formActions;
         }
-
-        $formActions[] = [
-            'type'     => 'ExpansionPanel',
-            'caption'  => 'Expert area',
-            'expanded' => false,
-            'items'    => [
-                $this->GetInformationFormItem(),
-            ],
-        ];
 
         $formActions[] = $this->GetReferencesFormAction();
 

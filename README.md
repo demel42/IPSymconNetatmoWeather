@@ -258,6 +258,7 @@ Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout
 _[3]_: Netatmo meldet neue Messwerte der Station (ca. alle 10m) über die Webhook-API (`/webhooks/v1`) an _\<Basis-URL\>/hook/NetatmoWeatherIO/event_; die Nachrichten werden per HMAC mit dem Client-Secret geprüft und die Werte direkt übernommen. Die regelmäßige Abfrage dient dann nur noch dazu, eventuell verlorene Daten zu ergänzen (u.a. Tages-Minimum/-Maximum von Netatmo).<br> Nachrichten über 64 KB werden abgewiesen.
 Hinweis: die Feldnamen von Wind- und Regenmesser in den Webhook-Nachrichten sind noch nicht bekannt, diese Module werden derzeit nur über die regelmäßige Abfrage aktualisiert.<br>
 Hinweis: ein Löschen bei Netatmo entfernt alle Webhooks der jeweiligen Netatmo-App; für dieses Modul sollte daher eine eigene App (Client-ID) verwendet werden.
+Ist der WebHook nicht registriert oder einer anderen Instanz zugeordnet (IO bzw. Basismodul der Station), weist ein Hinweis oben im Formular darauf hin.
 
 _[4]_: Panel _Protokollierung und Debug_: hier stehen auch die Schaltflächen zum Anzeigen bzw. Löschen der API-Aufruf-Statistik (sofern aktiviert) sowie zum befristeten unmaskierten Anzeigen von Geheimnissen im Debug (Fehlersuche). Client-Secret, Token und Codes erscheinen im Debug normalerweise maskiert (`***`).
 
@@ -287,7 +288,7 @@ _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bes
 
 | Bezeichnung      | Beschreibung |
 | :--------------- | :----------- |
-| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### NetatmoWeatherDevice
 

@@ -1,5 +1,16 @@
 # Versions-Historie
 
+- 2.1.4 @ 26.12.2026 14:45
+  - Neu: Hinweis im Formular, wenn der WebHook nicht registriert oder einer anderen Instanz zugeordnet ist
+  - Änderung: Konfigurator: Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ im neuen Panel „Protokollierung und Debug“ statt im Experten-Bereich; Liste 5 bis 20 Zeilen hoch
+  - Änderung: Station: Liste der Module 5 bis 20 Zeilen hoch
+  - Fix: Übersetzungen (Windchill doppelt, Spalte „Typ“, Meldung zum Verbindungstyp)
+  - interne Änderungen
+    - `curl_close()` entfernt (ohne Wirkung seit PHP 8.0)
+    - Übersetzungsdateien: eindeutige Gliederungs-Marker (gültiges JSON)
+  - update submodule CommonStubs
+    - Zuordnung des WebHooks prüfbar, Listen im Formular (Referenzen, Ressourcenverbrauch) 5 bis 20 Zeilen hoch
+
 - 2.1.3 @ 23.12.2026 14:46
   - Fix: Größe der Daten im Netatmo-Webhook begrenzt
 

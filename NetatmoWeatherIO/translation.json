@@ -3,9 +3,10 @@
 		"de": {
 			"Netatmo Weather I/O": "Netatmo Weather I/O",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Client-ID must be specified": "Client-ID muss angegeben sein",
 			"Client-Secret must be specified": "Client-Secret  muss angegeben sein",
+			"Connection type must be set": "Verbindungstyp muss ausgewählt werden",
 			"Connection type 'via Symcon Connect' is currently not operational": "Verbindungstyp 'über Symcon Connect' ist derzeit nicht funktionsfähig",
 
 			"__elements__": "",
@@ -75,7 +76,7 @@
 			"Login was not successful": "Login war nicht erfolgreich",
 			"Login link is invalid, expired or has already been used - please reload the instance configuration and restart the login": "Login-Link ist ungültig, abgelaufen oder wurde bereits benutzt - bitte die Instanz-Konfiguration neu laden und den Login erneut starten",
 
-			"__function__": "Webhook",
+			"__function: Webhook__": "",
 			"Webhook is already in use": "Webhook wird bereits verwendet",
 			"Webhook must be specified": "Webhook muss angegeben sein",
 			"Neither the base URL is specified nor an active connect service is available": "Es ist weder die Basis-URL angegeben noch ein aktiver Connect-Dienst vorhanden",

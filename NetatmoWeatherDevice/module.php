@@ -600,6 +600,18 @@ class NetatmoWeatherDevice extends IPSModuleStrict
             return $formElements;
         }
 
+        $hook = $this->ReadPropertyString('hook');
+        if ($this->ReadPropertyString('module_type') == 'Station' && $this->GetStatus() == IS_ACTIVE && $hook != '') {
+            $hint = $this->HookOwnerHint($hook);
+            if ($hint != '') {
+                $formElements[] = [
+                    'type'    => 'Label',
+                    'bold'    => true,
+                    'caption' => $hint,
+                ];
+            }
+        }
+
         $formElements[] = [
             'type'    => 'CheckBox',
             'name'    => 'module_disable',
@@ -815,7 +827,7 @@ class NetatmoWeatherDevice extends IPSModuleStrict
                     'name'    => 'Modules',
                     'caption' => 'available modules',
 
-                    'rowCount' => count($entries),
+                    'rowCount' => $this->FormRowCount($entries),
 
                     'add'     => false,
                     'delete'  => false,
@@ -1164,9 +1176,6 @@ class NetatmoWeatherDevice extends IPSModuleStrict
             $cerrno = curl_errno($ch);
             $cerror = $cerrno ? curl_error($ch) : '';
             $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            if (IPS_GetKernelVersion() < 8.5) {
-                curl_close($ch);
-            }
             if ($cerrno) {
                 $this->SendDebug(__FUNCTION__, ' => retry=' . $retries . ', got curl-errno ' . $cerrno . ' (' . $cerror . ')', 0);
             }

@@ -1,20 +1,20 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "Netatmo.Wifi",
+			"__variableprofile: Netatmo.Wifi__": "",
 			"bad": "schwach",
 			"average": "mittel",
 			"good": "gut",
 			"high": "hoch",
 
-			"__variableprofile__": "Netatmo.RfSignal",
+			"__variableprofile: Netatmo.RfSignal__": "",
 			"very low": "sehr niedrig",
 			"low": "schwach",
 			"medium": "mittel",
 			"high": "hoch",
 			"full": "voll",
 
-			"__variableprofile__": "Netatmo.Battery",
+			"__variableprofile: Netatmo.Battery__": "",
 			"empty": "leer",
 			"low": "schwach",
 			"medium": "mittel",
@@ -22,12 +22,12 @@
 			"full": "voll",
 			"max": "max",
 
-			"__variableprofile__": "Netatmo.Trend",
+			"__variableprofile: Netatmo.Trend__": "",
 			"up": "steigend",
 			"stable": "stabil",
 			"down": "fallend",
 
-			"__variableprofile__": "Netatmo.Alarm",
+			"__variableprofile: Netatmo.Alarm__": "",
 			"No": "Nein",
 			"Yes": "Ja",
 
